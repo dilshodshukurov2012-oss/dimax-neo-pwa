@@ -178,6 +178,22 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 /* Компактный вариант .seg — для переключателей язык/тема на «Ещё» (см. screenMore): не тянется
    на всю ширину, кнопки квадратные, с иконкой вместо длинного текста. */
 .seg-sm{display:inline-flex;margin:0;width:auto}
+.hc .stats{grid-template-columns:repeat(6,1fr);gap:8px;padding:10px 14px 0}
+.hc .stats>*,.hc .stats>*:last-child:nth-child(odd){grid-column:span 2;padding:9px 10px;border-radius:11px}
+.hc .stats.r1>*:last-child{grid-column:1/-1}
+.hc .stats.r2>*:nth-last-child(-n+2){grid-column:span 3}
+.hc .stat .k{font-size:9.5px;letter-spacing:.05em}
+.hc .stat .v{font-size:17px;margin-top:3px}
+.hc .stat .d{font-size:11px;margin-top:1px}
+.hc .sec-t{margin:14px 16px 6px}
+.hc .row{padding:8px 14px;gap:10px}
+.hc .tile{width:32px;height:32px;border-radius:9px;font-size:12px}
+.hc .tile svg{width:17px;height:17px}
+.hc .tile.tile-img img{width:20px;height:20px}
+.hc .row .t{font-size:14px}
+.hc .row .s{font-size:12px}
+.hc .more{display:block;width:100%;padding:9px 16px;font-size:12.5px;font-weight:500;color:var(--accent);text-align:center;border-top:1px solid var(--line-soft)}
+.sec-t .seg-sm button{flex:none;width:auto;height:auto;display:block;padding:6px 12px;white-space:nowrap;letter-spacing:0;text-transform:none;font-family:var(--f);font-size:12.5px}
 .seg-sm button{flex:none;width:34px;height:30px;padding:0;display:grid;place-items:center}
 .seg-sm svg{width:16px;height:16px;stroke-width:1.8}
 
@@ -448,6 +464,7 @@ ru:{
   actNote:"Просим сверить данные и подписать акт. При отсутствии возражений остаток считается подтверждённым.",
   pwTitle:"Безопасность · смена пароля",pwCur:"Текущий пароль",pwNew:"Новый пароль (не короче 8 символов)",pwRep:"Повторите новый пароль",pwSave:"Сменить пароль",pwOk:"Пароль изменён",pwBad:"Текущий пароль неверный",pwShort:"Новый пароль — не короче 8 символов",pwMis:"Новые пароли не совпадают",pwSame:"Новый пароль должен отличаться от текущего",
   seasTitle:"Сезоны", seasHint:"У каждой группы техники свой сезон запчастей. Запчасть берёт сезон своей категории: в сезон минимальный остаток умножается на коэффициент, вне сезона нехватка не считается, а за несколько месяцев до сезона уже подсказывает заказывать.", seasAdd:"Добавить сезон", seasEdit:"Сезон", seasName:"Название", seasS1:"Сезон 1 (с — по)", seasS2:"Сезон 2 (если есть)", seasPeak:"Пик спроса (если есть)", seasFactor:"Коэффициент в сезон (×)", seasPeakFactor:"Коэффициент в пик (×, необязательно)", seasLead:"Заказывать за … мес. до начала", seasLeadShort:"заказ за {n} мес.", seasPeakShort:"пик", seasNone:"Круглый год", seasCats:"Категории запчастей → сезон", seasItems:"товаров", seasMinNow:"минимум сейчас", seasMinSeason:"в сезон", seasDraftNote:"Это черновик: в карточки товаров ничего не записывается. Минимальный остаток в карточке остаётся вашим, коэффициент только пересчитывает его в «Предсезонном заказе».", seasStIn:"сезон идёт", seasStPre:"скоро сезон", seasStOff:"вне сезона", seasOffNote:"Вне сезона: {n} позиций не учтены в нехватке", seasAllOn:"Показаны все сезоны, как для заказа заранее", seasShowAll:"Показать все сезоны", seasShowNow:"Только ближайшие", seasNeedName:"Введите название", seasNeedMonths:"Укажите месяцы: сезон 1 обязателен, у второго сезона и пика нужны оба месяца", seasNeedFactor:"Коэффициент от 1 до 10", seasDel:"Удалить сезон", seasDelAsk:"Удалить сезон? Категории, привязанные к нему, станут «Круглый год».",
+  homeAll:"Все", homeLess:"Свернуть", homeDemSeas:"Спрос и сезоны", seasHomeNow:"Идёт сезон", seasHomeSoon:"Скоро", seasFromShort:"с",
   poTitle:"Предсезонный заказ", poPositions:"Позиций", poUnits:"Всего штук", poToOrder:"к заказу", poDemand:"Спрос", poShort:"Нехватка", poSold:"продано за 12 мес.", poOnStock:"на складе",
  poTopSold:"Хорошо продавалось за 12 месяцев", poEmpty:"Заказывать пока нечего", poHint:"Список собран из новых запросов клиентов и нехватки на складе (ниже минимального остатка). Продажи показаны для ориентира.",
  poHistNote:"История продаж пока короткая — {d} дн., поэтому цифры продаж ориентировочные.", demHomeLine:"{n} новых · {w} ждут звонка клиенту", demHomeEmpty:"Записывайте, что просят клиенты",
@@ -746,6 +763,7 @@ uz:{
   actNote:"Maʼlumotlarni solishtirib, dalolatnomani imzolashingizni soʻraymiz. Eʼtiroz boʻlmasa, qoldiq tasdiqlangan hisoblanadi.",
   pwTitle:"Xavfsizlik · parolni almashtirish",pwCur:"Joriy parol",pwNew:"Yangi parol (kamida 8 belgi)",pwRep:"Yangi parolni takrorlang",pwSave:"Parolni almashtirish",pwOk:"Parol o'zgartirildi",pwBad:"Joriy parol noto'g'ri",pwShort:"Yangi parol kamida 8 belgidan iborat bo'lsin",pwMis:"Yangi parollar mos kelmadi",pwSame:"Yangi parol joriy paroldan farq qilsin",
   seasTitle:"Mavsumlar", seasHint:"Har bir texnika guruhining oʻz ehtiyot qism mavsumi bor. Ehtiyot qism oʻz kategoriyasining mavsumini oladi: mavsumda minimal qoldiq koeffitsientga koʻpaytiriladi, mavsumdan tashqarida yetishmovchilik hisoblanmaydi, mavsumdan bir necha oy oldin esa buyurtma qilish eslatiladi.", seasAdd:"Mavsum qoʻshish", seasEdit:"Mavsum", seasName:"Nomi", seasS1:"1-mavsum (dan — gacha)", seasS2:"2-mavsum (bor boʻlsa)", seasPeak:"Talab cho‘qqisi (bor boʻlsa)", seasFactor:"Mavsumdagi koeffitsient (×)", seasPeakFactor:"Choʻqqidagi koeffitsient (×, majburiy emas)", seasLead:"Boshlanishidan … oy oldin buyurtma", seasLeadShort:"{n} oy oldin buyurtma", seasPeakShort:"choʻqqi", seasNone:"Butun yil", seasCats:"Ehtiyot qism kategoriyalari → mavsum", seasItems:"ta tovar", seasMinNow:"hozirgi minimum", seasMinSeason:"mavsumda", seasDraftNote:"Bu qoralama: tovar kartalariga hech narsa yozilmaydi. Kartadagi minimal qoldiq sizniki boʻlib qoladi, koeffitsient uni faqat «Mavsum oldi buyurtma»da qayta hisoblaydi.", seasStIn:"mavsum davom etmoqda", seasStPre:"mavsum yaqin", seasStOff:"mavsumdan tashqari", seasOffNote:"Mavsumdan tashqari: {n} ta pozitsiya yetishmovchilikka kiritilmagan", seasAllOn:"Barcha mavsumlar koʻrsatilgan (oldindan buyurtma uchun)", seasShowAll:"Barcha mavsumlarni koʻrsatish", seasShowNow:"Faqat yaqinlari", seasNeedName:"Nomini kiriting", seasNeedMonths:"Oylarni koʻrsating: 1-mavsum majburiy, 2-mavsum va choʻqqida ikkala oy kerak", seasNeedFactor:"Koeffitsient 1 dan 10 gacha", seasDel:"Mavsumni oʻchirish", seasDelAsk:"Mavsum oʻchirilsinmi? Unga bogʻlangan kategoriyalar «Butun yil» boʻladi.",
+  homeAll:"Hammasi", homeLess:"Yigʻish", homeDemSeas:"Talab va mavsumlar", seasHomeNow:"Mavsum davom etmoqda", seasHomeSoon:"Yaqinda", seasFromShort:"dan",
   poTitle:"Mavsum oldi buyurtma", poPositions:"Pozitsiyalar", poUnits:"Jami dona", poToOrder:"buyurtmaga", poDemand:"Talab", poShort:"Yetishmovchilik", poSold:"12 oyda sotilgan", poOnStock:"omborda",
  poTopSold:"12 oyda yaxshi sotilganlar", poEmpty:"Hozircha buyurtma qiladigan narsa yoʻq", poHint:"Roʻyxat mijozlarning yangi soʻrovlari va ombordagi yetishmovchilikdan (minimal qoldiqdan past) tuzilgan. Sotuvlar taxminiy koʻrsatilgan.",
  poHistNote:"Sotuv tarixi hozircha qisqa — {d} kun, shuning uchun sotuv raqamlari taxminiy.", demHomeLine:"{n} yangi · {w} mijozga qoʻngʻiroq kutmoqda", demHomeEmpty:"Mijozlar nimani soʻrasa, yozib boring",
@@ -2373,8 +2391,8 @@ function screenHome(){
   // не забота продавца): у менеджеров филиала этого блока на Главной больше нет.
   // Считаем по ВСЕЙ компании (totalStock), а не по складу самого владельца — иначе после разделения
   // на несколько складов виджет мог показывать неверную картину (мало на одном складе — много на другом).
-  const lows=can('allBranches')?DB.products.map(p=>({p,q:totalStock(p.id)})).filter(x=>x.q<=x.p.minStock).sort((a,b)=>a.q-b.q).slice(0,5):[];
-  const last=sales.slice(-6).reverse();
+  const lows=can('allBranches')?DB.products.map(p=>({p,q:totalStock(p.id)})).filter(x=>x.q<=x.p.minStock).sort((a,b)=>a.q-b.q).slice(0,30):[];
+  const last=sales.slice(-10).reverse();
 
   const mktRate=DB.settings.marketRate;
   const mktBadge=`<button data-act="marketInfo" style="display:flex;align-items:center;gap:6px;height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;flex:none">
@@ -2382,7 +2400,7 @@ function screenHome(){
     <span class="mono" style="font-size:13px;font-weight:700;color:var(--steel)">${mktRate?fmt(mktRate):'—'}</span>
   </button>`;
   return brandHeader(ME.name+' · '+t(ME.role),`<div style="display:flex;align-items:center;gap:8px">${mktBadge}<button class="iconbtn" data-act="go" data-v="more">${ic('more')}</button></div>`)+`
-  <div class="stats">
+  <div class="hc"><div class="stats r${(can('profit')?5:4)%3}">
     <div class="stat"><div class="k">${t('today')}</div><div class="v">${short(revT)}</div><div class="d">${today.length} ${L==='ru'?'чек.':'chek'}</div></div>
     <div class="stat"><div class="k">${t('month')}</div><div class="v">${short(revM)}</div><div class="d">${month.length} ${L==='ru'?'продаж':'savdo'}</div></div>
     ${can('profit')?`<div class="stat"><div class="k">${t('profitM')}</div><div class="v" style="color:var(--accent)">${short(proM)}</div><div class="d">${revM?Math.round(proM/revM*100):0}% ${t('margin').toLowerCase()}</div></div>`:''}
@@ -2413,11 +2431,11 @@ function screenHome(){
       ${ic('chev','chev')}</button>`).join('')}</div>`;
   })():''}
   ${lows.length?`<div class="sec-t">${t('low')} <span class="pill warn">${lows.length}</span></div>
-  <div class="list">${lows.map(x=>`<button class="row" data-act="prod" data-id="${x.p.id}">
+  <div class="list">${lows.slice(0,HOMEX.low?10:3).map(x=>`<button class="row" data-act="prod" data-id="${x.p.id}">
     <div class="tile" style="background:var(--warn-soft);color:var(--warn)">${ic('alert')}</div>
     <div class="grow"><div class="t">${esc(pname(x.p))}</div><div class="s mono">${esc(x.p.article)} · min ${x.p.minStock}</div></div>
-    <div class="r"><div class="t" style="color:var(--warn)">${x.q}</div><div class="s">${t('pcs')}</div></div></button>`).join('')}</div>`:''}
-  ${demHomeCard()}
+    <div class="r"><div class="t" style="color:var(--warn)">${x.q}</div><div class="s">${t('pcs')}</div></div></button>`).join('')}${lows.length>3?moreBtn('low',lows.length,10):''}</div>`:''}
+  ${homeDemSeas()}
   ${(()=>{
     // Объединённый раздел: и уже просроченные долги, и те, у кого срок наступает в ближайшие 0-3 дня
     // (см. isDueSoon/needsAttention выше) — по прямому решению Владельца, чтобы продавец мог напомнить
@@ -2465,12 +2483,12 @@ function screenHome(){
         <div class="s">${P.length} ${L==='ru'?'скидок':'chegirma'} · ${WP.length} ${t('writeoffs').toLowerCase()} · ${AP.length} ${t('missingReports').toLowerCase()} ${L==='ru'?'ждут решения':'kutmoqda'}</div></div>
       ${ic('chev','chev')}</button></div>`;})()}
   <div class="sec-t">${t('lastSales')}</div>
-  <div class="list">${last.length?last.map(s=>`<button class="row" data-act="sale" data-id="${s.id}">
+  <div class="list">${last.length?last.slice(0,HOMEX.sales?10:3).map(s=>`<button class="row" data-act="sale" data-id="${s.id}">
     ${saleTile(s)}
     <div class="grow"><div class="t">№${esc(s.number)} · ${posN(s.items.length)}</div>
     <div class="s">${dtstr(s.at)} · ${esc(usr(s.userId)?.name||'')}${s.clientId?' · '+esc(cli(s.clientId)?.name||''):''}</div></div>
     <div class="r"><div class="t">${short(s.total)}</div>${s.debt?`<div class="s" style="color:var(--warn)">${t('debt')} ${short(s.debt)}</div>`:''}</div>
-  </button>`).join(''):`<div class="empty">${t('nothing')}</div>`}</div>`;
+  </button>`).join('')+(last.length>3?moreBtn('sales',last.length,10):''):`<div class="empty">${t('nothing')}</div>`}</div></div>`;
 }
 
 /* ---- SALE ---- */
@@ -4187,7 +4205,7 @@ function moreList(its,myOpenDebt){
   const vis=its.filter(i=>!i.need||can(i.need));
   const key=i=>i.v||i.act;
   const GR={A:['clients','loans','aging','expenses','settlement','discounts'],
-            B:['purchases','suppliers','pendings','shipments','demands','writeoffPick','invHistory'],
+            B:['purchases','suppliers','pendings','shipments','demands','seasons','writeoffPick','invHistory'],
             C:['sellers','sellerEarn','myEarn','reports','priceSummary'],
             R:['branches','firms','docsContracts','staffDebt']};
   // долг за недостачи: у кого он есть — наверх (в «Деньги и долги»); у Владельца без долга пункт скрыт совсем
@@ -4230,6 +4248,7 @@ function screenMore(){
     {v:'demands',ic:'box',t:t('demTab'),s:(()=>{ const a=DB.demands||[], adm=can('settings');
       const n=adm?a.filter(d=>d.status==='new').length:a.filter(d=>d.userId===ME.id&&demActive(d)).length;
       return n?n+' '+(adm?t('dem_new'):t('demActive')).toLowerCase():''; })()},
+    {v:'seasons',ic:'sun',t:t('seasTitle'),s:'',need:'settings'},
     {v:'sellers',ic:'users',t:t('sellersBtn'),s:'',need:'settings'},
     {v:'suppliers',ic:'truck',t:t('suppliers'),s:'',need:'cost'},
     {v:'purchases',ic:'box',t:t('purchases'),s:'',need:'cost'},
@@ -4390,16 +4409,35 @@ function demTop(){
   (DB.demands||[]).filter(d=>d.status==='new').forEach(d=>{ const k=demKey(d); const x=g[k]||(g[k]={title:d.title,qty:0,n:0}); x.qty+=+d.qty||0; x.n++; });
   return Object.values(g).sort((a,b)=>b.n-a.n||b.qty-a.qty).slice(0,3);
 }
-function demHomeCard(){
+const moreBtn=(k,n,cap)=>`<button class="more" data-act="homeX" data-v="${k}">${HOMEX[k]?esc(t('homeLess')):esc(t('homeAll'))+' ('+Math.min(n,cap)+')'}</button>`;
+// Главная: «Спрос» (всем) + «Сезоны» и «Предсезонный заказ» (Владельцу) — одним компактным списком
+function homeDemSeas(){
   const a=DB.demands||[], nw=a.filter(d=>d.status==='new').length, wt=a.filter(d=>d.status==='arrived').length, top=demTop();
   const line=nw||wt?String(t('demHomeLine')).replace('{n}',nw).replace('{w}',wt):t('demHomeEmpty');
-  return `<div class="sec-t">${esc(t('demTab'))} ${nw?`<span class="pill warn">${nw}</span>`:''}</div>
-  <div class="list"><button class="row" data-act="go" data-v="demands">
+  const rows=[`<button class="row" data-act="go" data-v="demands">
     <div class="tile" style="${wt?'background:var(--warn-soft);color:var(--warn)':''}">${ic('box')}</div>
-    <div class="grow"><div class="t">${esc(line)}</div>${top.length?`<div class="s">${esc(top.map(x=>x.title+' ×'+fmt(x.qty)).join(' · '))}</div>`:''}</div>${ic('chev','chev')}</button></div>`;
+    <div class="grow"><div class="t">${esc(t('demTab'))}</div><div class="s">${esc(line)}${top.length?' · '+esc(top.map(x=>x.title+' ×'+fmt(x.qty)).join(', ')):''}</div></div>
+    ${nw?`<span class="pill warn">${nw}</span>`:''}${ic('chev','chev')}</button>`];
+  let inn=0;
+  const S=can('settings')?(DB.seasons||[]).slice().sort((x,y)=>(x.sort||0)-(y.sort||0)):[];
+  if(S.length){
+    const on=S.filter(x=>seasState(x)==='in'), pre=S.filter(x=>seasState(x)==='pre'); inn=on.length;
+    const m=new Date().getMonth()+1;
+    const startOf=x=>{ const R=seasRanges(x); for(let k=1;k<=(+x.leadMonths||0);k++){ const mm=((m-1+k)%12)+1; if(R.some(r=>r[0]===mm)) return mm; } return 0; };
+    const nm=on.map(seasName).join(', ')||'—', soon=pre.map(x=>seasName(x)+' ('+t('seasFromShort')+' '+seasMn(startOf(x))+')').join(', ');
+    const po=preorderData().rows.length;
+    rows.push(`<button class="row" data-act="go" data-v="seasons">
+    <div class="tile">${ic('sun')}</div>
+    <div class="grow"><div class="t">${esc(t('seasTitle'))}</div><div class="s">${esc(t('seasHomeNow'))}: ${esc(nm)}${soon?' · '+esc(t('seasHomeSoon'))+': '+esc(soon):''}</div></div>
+    ${on.length?`<span class="pill">${on.length}</span>`:''}${ic('chev','chev')}</button>`);
+    rows.push(`<button class="row" data-act="go" data-v="preorder">
+    <div class="tile" style="${po?'background:var(--warn-soft);color:var(--warn)':''}">${ic('doc')}</div>
+    <div class="grow"><div class="t">${esc(t('poTitle'))}</div><div class="s">${po?po+' '+esc(String(t('poPositions')).toLowerCase())+' · '+esc(t('poToOrder')):esc(t('poEmpty'))}</div></div>${ic('chev','chev')}</button>`);
+  }
+  return `<div class="sec-t">${esc(S.length?t('homeDemSeas'):t('demTab'))}</div><div class="list">${rows.join('')}</div>`;
 }
 /* ---- v26.86: СЕЗОНЫ — у каждой группы техники свой сезон запчастей; минимальный остаток считается по сезону ---- */
-let SEASDRAFT=null, SEASEDIT=null, SEASBUSY=false, SEASDELASK=false, POALL=false;
+let SEASDRAFT=null, SEASEDIT=null, SEASBUSY=false, SEASDELASK=false, POALL=false, HOMEX={low:false,sales:false};
 const SEAS_RU=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const SEAS_UZ=['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentyabr','Oktyabr','Noyabr','Dekabr'];
 const seasMn=m=>((L==='uz'?SEAS_UZ:SEAS_RU)[m-1]||'').slice(0,3).toLowerCase();
@@ -4479,7 +4517,7 @@ function screenSeasons(){
   <div class="pad" style="padding-top:6px;color:var(--ink-3);font-size:12.5px">${esc(t('seasHint'))}</div>
   <div class="list">${S.length?S.map(x=>`<button class="row" data-act="seasOpen" data-id="${esc(x.id)}">
     <div class="tile">${ic('sun')}</div>
-    <div class="grow"><div class="t">${esc(seasName(x))}</div><div class="s">${esc(seasLine(x))}</div></div>
+    <div class="grow"><div class="t">${esc(seasName(x))}</div><div class="s" style="white-space:normal">${esc(seasLine(x))}</div></div>
     <div class="r"><div class="s">${esc(st[seasState(x)])}</div></div></button>`).join(''):`<div class="empty">${t('nothing')}</div>`}</div>
   <div class="btns"><button class="btn ghost" data-act="seasNew">${ic('plus')} ${esc(t('seasAdd'))}</button></div>
   <div class="sec-t">${esc(t('seasCats'))}</div>
@@ -7769,6 +7807,7 @@ document.addEventListener('click',e=>{
   if(a==='demDelNo'){ DEMDELASK=false; render(); return; }
   if(a==='demDelDo'){ const old=(DB.demands||[]).find(x=>x.id===id);
     dbw(SB.from('demands').delete().eq('id',id),['demands']).then(({error})=>{ if(!error){ if(old&&old.photoPath&&can('settings')) removePhoto(old.photoPath); SHEET=null; DEMDELASK=false; toast(t('saved')); render(); } }); return; }
+  if(a==='homeX'){ const k=el.dataset.v; if(k in HOMEX){ HOMEX[k]=!HOMEX[k]; render(); } return; }
   if(a==='poAll'){ POALL=!POALL; render(); return; }
   if(a==='seasNew'){ if(!can('settings')) return; SEASDRAFT=null; SEASEDIT=null; SEASDELASK=false; SHEET=()=>sheetSeason(); render(); return; }
   if(a==='seasOpen'){ if(!can('settings')) return; const x=(DB.seasons||[]).find(q=>q.id===id); if(!x) return; SEASEDIT=id; SEASDELASK=false;
