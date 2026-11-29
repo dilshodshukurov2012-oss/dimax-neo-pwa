@@ -2197,6 +2197,9 @@ const I={
  eyeOff:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/>'
 };
 const ic=(k,cls='')=>`<svg class="${cls}" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+/* v26.85: склонение «позиция/позиции/позиций» и плитка продажи (иконка вместо обрезанного номера) */
+const posN=n=>{ if(L==='uz') return n+' '+t('positions'); const a=n%100,b=n%10; return n+' '+((a>=11&&a<=14)?'позиций':b===1?'позиция':(b>=2&&b<=4)?'позиции':'позиций'); };
+const saleTile=s=>{ const m=(s.items||[]).some(i=>i.kind==='machine'); return `<div class="tile ${m?'mach':''}">${ic(m?'tractor':'doc')}</div>`; };
 // Логотипы способов оплаты для тайлов на Главной (Smart Market/банк/карта) — по прямому решению
 // Владельца, вместо линейных SVG-иконок используются присланные им картинки (см. .tile-img в CSS).
 const PMLOGO={
@@ -2461,9 +2464,9 @@ function screenHome(){
       ${ic('chev','chev')}</button></div>`;})()}
   <div class="sec-t">${t('lastSales')}</div>
   <div class="list">${last.length?last.map(s=>`<button class="row" data-act="sale" data-id="${s.id}">
-    <div class="tile ${s.items.some(i=>i.kind==='machine')?'mach':''}">${s.items.some(i=>i.kind==='machine')?ic('tractor'):'#'+String(s.number).slice(-2)}</div>
-    <div class="grow"><div class="t">${s.items.length} ${t('positions')} · ${esc(usr(s.userId)?.name||'')}</div>
-    <div class="s">${dtstr(s.at)}${s.clientId?' · '+esc(cli(s.clientId)?.name||''):''}</div></div>
+    ${saleTile(s)}
+    <div class="grow"><div class="t">№${esc(s.number)} · ${posN(s.items.length)}</div>
+    <div class="s">${dtstr(s.at)} · ${esc(usr(s.userId)?.name||'')}${s.clientId?' · '+esc(cli(s.clientId)?.name||''):''}</div></div>
     <div class="r"><div class="t">${short(s.total)}</div>${s.debt?`<div class="s" style="color:var(--warn)">${t('debt')} ${short(s.debt)}</div>`:''}</div>
   </button>`).join(''):`<div class="empty">${t('nothing')}</div>`}</div>`;
 }
@@ -2622,7 +2625,7 @@ function screenSale(){
   <div class="fld"><input class="inp" id="sq" placeholder="${t('search')}" value="${esc(SQ)}" autocomplete="off"></div>
   ${catHeader}<div class="list">${rows}</div>
   ${cnt?`<div class="cart-bar"><button class="in" data-act="cart">
-    <span class="c">${cnt} ${t('positions')}</span><span class="s">${fmt(sum)}</span><span class="c">${t('checkout')} →</span></button></div>`:''}`;
+    <span class="c">${posN(cnt)}</span><span class="s">${fmt(sum)}</span><span class="c">${t('checkout')} →</span></button></div>`:''}`;
 }
 
 // v26.71: свободные экземпляры модели для продажи — уже добавленные в корзину повторно не предлагаем
@@ -3782,8 +3785,8 @@ function sheetDocPick(type){
   <div class="btns" style="margin-top:14px"><button class="btn ghost" data-act="docBlank" data-k="${type}">${t('blankDoc')}</button></div>
   <div class="sec-t">${t('fromSale')}</div>
   <div class="list">${sales.map(s=>`<button class="row" data-act="docSale" data-id="${s.id}">
-    <div class="tile">#${String(s.number).slice(-2)}</div>
-    <div class="grow"><div class="t">№${s.number} · ${s.items.length} ${t('positions')}</div>
+    ${saleTile(s)}
+    <div class="grow"><div class="t">№${s.number} · ${posN(s.items.length)}</div>
       <div class="s">${dtstr(s.at)}${s.clientId?' · '+esc(cli(s.clientId)?.name||''):''}</div></div>
     <div class="r"><div class="t">${short(s.total)}</div></div></button>`).join('')}</div>`;
 }
@@ -4729,8 +4732,8 @@ function sheetClient(c){
   <div class="btns"><button class="btn" data-act="payDebt" data-id="${c.id}">${t('takePay')}</button></div>`:''}
   <div class="sec-t">${t('history')}</div>
   <div class="list">${his.length?his.map(s=>`<button class="row" data-act="sale" data-id="${s.id}">
-    <div class="tile">#${String(s.number).slice(-2)}</div>
-    <div class="grow"><div class="t">${s.items.length} ${t('positions')}</div>
+    ${saleTile(s)}
+    <div class="grow"><div class="t">№${esc(s.number)} · ${posN(s.items.length)}</div>
       <div class="s">${dtstr(s.at)}${s.status==='returned'?' · '+t('returned'):''}${dueOf(s)?' · '+t('dueDate')+' '+dstr(dueOf(s)):''}</div></div>
     <div class="r"><div class="t">${short(s.total)}</div>${(s.debtLeft||0)?`<div class="s" style="color:${isOverdue(s)?'var(--bad)':'var(--warn)'}">${short(s.debtLeft)}</div>`:''}</div></button>`).join(''):`<div class="empty">${t('nothing')}</div>`}</div>`;
 }
@@ -5541,7 +5544,7 @@ function screenPurchases(){
     return `<button class="row" data-act="purView" data-id="${p.id}"${p.cancelled?' style="opacity:.6"':''}>
       <div class="tile">${ic('truck')}</div>
       <div class="grow"><div class="t">${esc(p.number)} · ${esc(s?s.name:'—')}</div>
-        <div class="s">${dtstr(p.at)} · ${p.items.length} ${t('positions')} · ${esc(whName(p.whId))}</div></div>
+        <div class="s">${dtstr(p.at)} · ${posN(p.items.length)} · ${esc(whName(p.whId))}</div></div>
       <div class="r">${p.cancelled?`<span class="pill bad">${t('purCancelledBadge')}</span>`:(p.edited?`<span class="pill warn">${t('purEditedBadge')}</span>`:'')}
         <div class="t" style="${p.cancelled?'text-decoration:line-through':''}">${short(p.landedUZS)}</div>${p.debt&&!p.cancelled?`<div class="s" style="color:var(--warn)">${short(p.debt)}</div>`:''}</div>
     </button>`;}).join(''):`<div class="empty">${t('noPurchases')}</div>`}</div>`;
@@ -6362,8 +6365,8 @@ function sheetBranchSales(bid){
   return `<div class="sheet-hd"><button class="iconbtn" data-act="brBack" data-id="${bid}">${ic('back')}</button>
     <h3>${t('history')}</h3><button class="iconbtn" data-act="close">${ic('x')}</button></div>
   <div class="list" style="padding-top:8px">${list.length?list.map(s=>`<button class="row" data-act="sale" data-id="${s.id}">
-    <div class="tile">#${String(s.number).slice(-2)}</div>
-    <div class="grow"><div class="t">${s.items.length} ${t('positions')}</div><div class="s">${dtstr(s.at)}</div></div>
+    ${saleTile(s)}
+    <div class="grow"><div class="t">№${esc(s.number)} · ${posN(s.items.length)}</div><div class="s">${dtstr(s.at)}</div></div>
     <div class="r"><div class="t">${short(s.total)}</div></div></button>`).join(''):`<div class="empty">${t('nothing')}</div>`}</div>`;
 }
 
