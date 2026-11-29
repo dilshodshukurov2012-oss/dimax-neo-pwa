@@ -699,7 +699,7 @@ loanOpen:"Открытые", loanClosed:"Закрытые", loanAll:"Все",
  returnSale:"Возврат", returned:"Возвращено", ok:"Готово",
  rent:"Аренда", fuel:"Топливо", salary:"Зарплата", other:"Прочее",
  sys:"Учёт",
- noAccess:"Нет доступа к этому разделу", brandBlock:"Фирменный стиль", cmpName:"Название компании", cmpSub:"Подпись в чеке",
+ noAccess:"Нет доступа к этому разделу", brandBlock:"Фирменный стиль", secCompany:"Компания и реквизиты", secUz:"На узбекском (для документов)", secTax:"НДС и суд", secMore:"Дополнительно", secSign:"Подпись и печать", secSecurity:"Безопасность — смена пароля", docCode:"Код в номере документа", secDanger:"Опасная зона", rateHint:"Курс для пересчёта цен и себестоимости товаров, заведённых в долларах. Меняйте вручную по курсу закупки.", cmpName:"Название компании", cmpSub:"Подпись в чеке",
  sumCur:"сум", rest:"Остаток к оплате", machStock:"Техника в наличии", noUnits:"Нет машин в наличии",
  branchesTab:"Филиалы", branchAwaiting:"Ожидается (лизинг, Smart market)",
  branchDebtOwner:"Долг филиала DIMAX-NEO", branchDebtGoods:"За переданный товар (себестоимость)",
@@ -983,7 +983,7 @@ loanOpen:"Ochiq", loanClosed:"Yopilgan", loanAll:"Hammasi",
  returnSale:"Qaytarish", returned:"Qaytarildi", ok:"Tayyor",
  rent:"Ijara", fuel:"Yoqilgʻi", salary:"Oylik", other:"Boshqa",
  sys:"Hisob",
- noAccess:"Bu boʻlimga ruxsat yoʻq", brandBlock:"Firma uslubi", cmpName:"Kompaniya nomi", cmpSub:"Chekdagi izoh",
+ noAccess:"Bu boʻlimga ruxsat yoʻq", brandBlock:"Firma uslubi", secCompany:"Kompaniya va rekvizitlar", secUz:"Oʻzbekcha (hujjatlar uchun)", secTax:"QQS va sud", secMore:"Qoʻshimcha", secSign:"Imzo va muhr", secSecurity:"Xavfsizlik — parolni oʻzgartirish", docCode:"Hujjat raqamidagi kod", secDanger:"Xavfli hudud", rateHint:"Dollarda kiritilgan tovarlar narxi va tannarxini hisoblash kursi. Xarid kursiga qarab qoʻlda oʻzgartiring.", cmpName:"Kompaniya nomi", cmpSub:"Chekdagi izoh",
  sumCur:"soʻm", rest:"Toʻlanmagan qoldiq", machStock:"Mavjud texnika", noUnits:"Mavjud mashina yoʻq",
  branchesTab:"Filiallar", branchAwaiting:"Kutilmoqda (lizing, Smart market)",
  branchDebtOwner:"Filialning DIMAX-NEOga qarzi", branchDebtGoods:"Berilgan tovar uchun (tannarx)",
@@ -1017,6 +1017,7 @@ let SELLEREDIT=null, SELLERFORM=null, REVEAL_PW=new Set();
 // одной кнопке — сама логика/подтверждения каждого действия НЕ меняются, кнопка просто получает
 // data-act того действия, что выбрано в списке (см. sheetSettings/сhange-обработчик demoUtilSelect).
 let DEMOUTIL_ACT='catCleanAsk';
+let SETOPEN={}; // v26.80: раскрытые разделы «Настроек»
 let NPNEWCAT=false;
 // v26.54: черновик формы «Новый товар» — без него любое сообщение об ошибке (toast → render) стирало введённое
 let NPDRAFT={};
@@ -6181,55 +6182,57 @@ function sheetBranchSales(bid){
 
 /* ---- SETTINGS ---- */
 function screenSettings(){
-  return header(t('settings'),null,`<button class="iconbtn" data-act="go" data-v="more">${ic('back')}</button>`)+`
-  <div class="sec-t">${t('pwTitle')}</div>
-  <div class="fld"><label>${t('pwCur')}</label><input class="inp" id="pwCur" type="password" autocomplete="current-password"></div>
-  <div class="fld"><label>${t('pwNew')}</label><input class="inp" id="pwNew" type="password" autocomplete="new-password"></div>
-  <div class="fld"><label>${t('pwRep')}</label><input class="inp" id="pwRep" type="password" autocomplete="new-password"></div>
-  <div class="btns"><button class="btn ghost sm" data-act="chPass">${t('pwSave')}</button></div>
-  <div class="sec-t">${t('brandBlock')}</div>
-  <div class="brand-card"><div class="brand-mark" style="width:74px;height:53px"></div>
-    <div><div class="wm">DIMAX<span>-NEO</span></div><div class="tg">Техника · Запчасти · Сервис</div></div></div>
-  <div class="fld" style="margin-top:14px"><label>${t('cmpName')}</label><input class="inp" id="cmp" value="${esc(DB.settings.company)}"></div>
-  <div class="fld"><label>${t('cmpSub')}</label><input class="inp" id="slg" value="${esc(DB.settings.slogan)}"></div>
-  <div class="btns"><button class="btn ghost sm" data-act="saveBrand">${t('save')}</button></div>
-  <div class="sec-t">${t('requisites')}</div>
-  <div class="fld"><label>${t('inn')}</label><input class="inp" data-s="inn" value="${esc(DB.settings.inn||'')}"></div>
-  <div class="fld"><label>${t('address')}</label><input class="inp" data-s="address" value="${esc(DB.settings.address||'')}"></div>
-  <div class="fld"><label>${t('bank')}</label><input class="inp" data-s="bank" value="${esc(DB.settings.bank||'')}"></div>
-  <div class="fld"><label>${t('mfo')}</label><input class="inp num" data-s="mfo" value="${esc(DB.settings.mfo||'')}"></div>
-  <div class="fld"><label>${t('account')}</label><input class="inp" data-s="account" value="${esc(DB.settings.account||'')}"></div>
-  <div class="fld"><label>${t('vatRate')}</label><input class="inp num" data-s="vatRate" inputmode="numeric" value="${esc(DB.settings.vatRate||12)}"></div>
-  <div class="fld"><label>${t('vat')}</label>
-    <button type="button" class="btn ${vatOn()?'ghost':''} sm" style="width:auto" data-act="toggleVat">${vatOn()?'✓ ':''}${t('vatOn')}</button></div>
-  <div class="fld"><label>${t('court')} · RU</label><input class="inp" data-s="court" value="${esc(DB.settings.court||'')}"></div>
-  <div class="fld"><label>${t('court')} · UZ</label><input class="inp" data-s="courtUz" value="${esc(DB.settings.courtUz||'')}"></div>
-  <div class="fld"><label>${t('cmpName')} · UZ</label><input class="inp" data-s="companyUz" value="${esc(DB.settings.companyUz||'')}"></div>
-  <div class="fld"><label>${t('director')} · UZ</label><input class="inp" data-s="directorUz" value="${esc(DB.settings.directorUz||'')}"></div>
-  <div class="fld"><label>${t('address')} · UZ</label><input class="inp" data-s="addressUz" value="${esc(DB.settings.addressUz||'')}"></div>
-  <div class="fld"><label>${t('bank')} · UZ</label><input class="inp" data-s="bankUz" value="${esc(DB.settings.bankUz||'')}"></div>
-  <div class="fld"><label>${t('director')}</label><input class="inp" data-s="director" value="${esc(DB.settings.director||'')}"></div>
-  <div class="fld"><label>${t('phone')}</label><input class="inp" data-s="phone" value="${esc(DB.settings.phone||'')}"></div>
-  <div class="fld"><label>${t('orgApi')}</label>
+  const op=k=>!!SETOPEN[k];
+  const sec=(k,title,body,danger)=>`<button class="row" data-act="setSec" data-v="${k}" style="margin-top:6px${danger?';color:var(--bad)':''}">
+    <div class="grow"><div class="t"${danger?' style="color:var(--bad)"':''}>${title}</div></div><div class="s">${op(k)?'▲':'▼'}</div></button>
+    <div style="display:${op(k)?'block':'none'}">${body}</div>`;
+  const F=(lbl,key,extra)=>`<div class="fld"><label>${lbl}</label><input class="inp${extra||''}" data-s="${key}" value="${esc(DB.settings[key]||'')}"></div>`;
+  const uzBody=F(t('cmpName')+' · UZ','companyUz')+F(t('director')+' · UZ','directorUz')+F(t('address')+' · UZ','addressUz')+F(t('bank')+' · UZ','bankUz');
+  const taxBody=`<div class="fld"><label>${t('vatRate')}</label><input class="inp num" data-s="vatRate" inputmode="numeric" value="${esc(DB.settings.vatRate||12)}"></div>
+    <div class="fld"><label>${t('vat')}</label>
+    <button type="button" class="btn ${vatOn()?'ghost':''} sm" style="width:auto" data-act="toggleVat">${vatOn()?'✓ ':''}${t('vatOn')}</button></div>`
+    +F(t('court')+' · RU','court')+F(t('court')+' · UZ','courtUz');
+  const moreBody=`<div class="fld"><label>${t('orgApi')}</label>
     <input class="inp" data-s="orgApi" value="${esc(DB.settings.orgApi||'')}" placeholder="https://script.google.com/macros/s/.../exec">
-    <div style="font-size:11.5px;margin-top:6px;line-height:1.45;color:${(DB.settings.orgApi||'').trim()?'var(--accent)':'var(--warn)'}">
-      ${(DB.settings.orgApi||'').trim()?'✓ '+(L==='ru'?'Сервис подключён — поиск по ИНН работает':'Xizmat ulangan'):'⚠ '+(L==='ru'?'Ссылка не вставлена — поиск по ИНН не работает':'Havola kiritilmagan')}</div>
-    ${NETFAIL?`<div style="font-size:11.5px;color:var(--warn);margin-top:6px;line-height:1.45">${t('netBlocked')}</div>`:''}</div>
-  <div class="btns" style="margin-bottom:14px"><button class="btn ghost sm" data-act="saveReq">${t('save')}</button></div>
+    <div style="font-size:11.5px;margin-top:6px;line-height:1.45;color:${(DB.settings.orgApi||'').trim()?'var(--accent)':'var(--ink-3)'}">
+      ${(DB.settings.orgApi||'').trim()?'✓ '+(L==='ru'?'Сервис подключён — поиск по ИНН работает':'Xizmat ulangan'):(L==='ru'?'Необязательно. Без ссылки поиск по ИНН берёт данные из справочника фирм (клиенты, уже бывшие в документах).':'Majburiy emas. Havolasiz STIR firmalar spravochnigidan qidiriladi.')}</div>
+    ${NETFAIL?`<div style="font-size:11.5px;color:var(--warn);margin-top:6px;line-height:1.45">${t('netBlocked')}</div>`:''}</div>`;
+  const dangerBody=`<div class="pad" style="padding-top:0;color:var(--ink-3);font-size:12.5px">${t('demoUtilHint')}</div>
+  <div class="fld"><select class="inp" id="demoUtilSelect" style="color:var(--bad);border-color:var(--bad)">
+    <option value="catCleanAsk"${DEMOUTIL_ACT!=='wipeOpsAsk'?' selected':''}>${t('catCleanBtn')}</option>
+    <option value="wipeOpsAsk"${DEMOUTIL_ACT==='wipeOpsAsk'?' selected':''}>${t('wipeOpsBtn')}</option>
+  </select></div>
+  <div class="pad" style="padding-top:0;color:var(--ink-3);font-size:12px">${t(DEMOUTIL_ACT==='wipeOpsAsk'?'wipeOpsHint':'catCleanHint')}</div>
+  <div class="btns"><button class="btn ghost" data-act="${DEMOUTIL_ACT==='wipeOpsAsk'?'wipeOpsAsk':'catCleanAsk'}" style="color:var(--bad);border-color:var(--bad)">⚠ ${t('demoUtilRunBtn')}</button></div>`;
+  return header(t('settings'),null,`<button class="iconbtn" data-act="go" data-v="more">${ic('back')}</button>`)+`
+  <div class="sec-t">${t('secCompany')}</div>
+  <div class="fld"><label>${t('cmpName')}</label><input class="inp" id="cmp" value="${esc(DB.settings.company)}"></div>
+  <div class="fld"><label>${t('cmpSub')}</label><input class="inp" id="slg" value="${esc(DB.settings.slogan)}"></div>
+  ${F(t('inn'),'inn')}${F(t('address'),'address')}${F(t('bank'),'bank')}${F(t('mfo'),'mfo',' num')}${F(t('account'),'account')}${F(t('director'),'director')}${F(t('phone'),'phone')}
+  ${sec('uz',t('secUz'),uzBody)}
+  ${sec('tax',t('secTax'),taxBody)}
+  ${sec('more',t('secMore'),moreBody)}
+  <div class="btns" style="margin:12px 0 4px"><button class="btn sm" data-act="saveReq">${t('save')}</button></div>
+  <div class="sec-t">${t('secSign')}</div>
   <div class="fld"><label>${t('sign')}</label>
     ${DB.settings.sign?`<img src="${esc(DB.settings.sign)}" style="max-height:70px;background:#fff;border-radius:8px;padding:6px;border:1px solid var(--line);display:block;margin-bottom:8px">`:''}
     <label class="btn ghost sm" style="cursor:pointer">${ic('scan')} ${t('takePhoto')}<input type="file" accept="image/*" data-simg="sign" style="display:none"></label></div>
   <div class="fld"><label>${t('stampImg')}</label>
     ${DB.settings.stamp?`<img src="${esc(DB.settings.stamp)}" style="max-height:90px;background:#fff;border-radius:8px;padding:6px;border:1px solid var(--line);display:block;margin-bottom:8px">`:''}
     <label class="btn ghost sm" style="cursor:pointer">${ic('scan')} ${t('takePhoto')}<input type="file" accept="image/*" data-simg="stamp" style="display:none"></label></div>
-  <div class="btns"><button class="btn ghost sm" data-act="saveReq">${t('save')}</button></div>
   <div class="sec-t">${t('rate')}</div>
+  <div class="pad" style="padding-top:0;padding-bottom:0;color:var(--ink-3);font-size:12.5px">${t('rateHint')}</div>
   <div class="fld"><input class="inp num" id="rate" inputmode="numeric" value="${DB.settings.usdRate}"></div>
   <div class="btns"><button class="btn ghost sm" data-act="saveRate">${t('save')}</button></div>
-  <div class="sec-t">${t('users')}</div>
+  <div class="sec-t">${t('secSecurity')}</div>
+  <div class="fld"><label>${t('pwCur')}</label><input class="inp" id="pwCur" type="password" autocomplete="current-password"></div>
+  <div class="fld"><label>${t('pwNew')}</label><input class="inp" id="pwNew" type="password" autocomplete="new-password"></div>
+  <div class="fld"><label>${t('pwRep')}</label><input class="inp" id="pwRep" type="password" autocomplete="new-password"></div>
+  <div class="btns"><button class="btn ghost sm" data-act="chPass">${t('pwSave')}</button></div>
+  <div class="sec-t">${t('docCode')}</div>
   <div class="pad" style="padding-bottom:0;color:var(--ink-3);font-size:12.5px">${L==='ru'?'Код попадает в номер документа: 2908QJ-01 — дата, код сотрудника, счётчик за день.':'Kod hujjat raqamiga tushadi: 2908QJ-01'}</div>
   <div class="list">${DB.users.filter(u=>u.role==='admin').map(u=>`<div class="row" style="flex-wrap:wrap"><div class="tile">${esc(u.name[0])}</div>
-    <div class="grow"><div class="t">${esc(u.name)}</div><div class="s">${esc(DB.branches.find(b=>b.id===u.branchId)?.name||'—')} · <span class="pill ok">${t(u.role)}</span></div></div>
+    <div class="grow"><div class="t">${esc(u.name)}</div></div>
     <input class="inp mono" style="width:74px;padding:9px;text-align:center;text-transform:uppercase" data-uc="${u.id}" maxlength="4" value="${esc(u.code||userCode(u))}">
   </div>`).join('')}</div>
   <div class="sec-t">${t('backupTitle')}</div>
@@ -6238,15 +6241,7 @@ function screenSettings(){
     <button class="btn ghost sm" style="flex:1 0 auto" data-act="backupExport">⬇ ${t('backupExportBtn')}</button>
     <label class="btn ghost sm" style="flex:1 0 auto;cursor:pointer;text-align:center">⬆ ${t('backupImportBtn')}<input type="file" accept="application/json,.json" data-backupimport style="display:none"></label>
   </div>
-  <div class="sec-t" style="color:var(--bad)">${t('demoUtilTitle')}</div>
-  <div class="pad" style="padding-top:0;color:var(--ink-3);font-size:12.5px">${t('demoUtilHint')}</div>
-  <div class="fld"><select class="inp" id="demoUtilSelect" style="color:var(--bad);border-color:var(--bad)">
-    <option value="catCleanAsk"${DEMOUTIL_ACT==='catCleanAsk'?' selected':''}>${t('catCleanBtn')}</option>
-    <option value="wipeOpsAsk"${DEMOUTIL_ACT==='wipeOpsAsk'?' selected':''}>${t('wipeOpsBtn')}</option>
-    <option value="reset"${DEMOUTIL_ACT==='reset'?' selected':''}>${t('resetDemo')}</option>
-  </select></div>
-  <div class="pad" style="padding-top:0;color:var(--ink-3);font-size:12px">${t(DEMOUTIL_ACT==='catCleanAsk'?'catCleanHint':(DEMOUTIL_ACT==='wipeOpsAsk'?'wipeOpsHint':'resetDemoHint'))}</div>
-  <div class="btns"><button class="btn ghost" data-act="${DEMOUTIL_ACT}" style="color:var(--bad);border-color:var(--bad)">⚠ ${t('demoUtilRunBtn')}</button></div>
+  <div style="margin-top:18px">${sec('danger','⚠ '+t('secDanger'),dangerBody,true)}</div>
   <div style="height:20px"></div>`;
 }
 /* ---- Очистка демо-каталога (2026-09, по прямому решению Владельца) ----
@@ -7457,9 +7452,11 @@ document.addEventListener('click',e=>{
       .then(r=>{ if(!r) return; if(r.error){ toastErr(r.error); return; } ['pwCur','pwNew','pwRep'].forEach(id=>{ const e=document.getElementById(id); if(e) e.value=''; }); toast('✓ '+t('pwOk')); })
       .catch(e=>toastErr(e)).finally(()=>{ PWBUSY=false; });
     return; }
+  if(a==='setSec'){ SETOPEN[el.dataset.v]=!SETOPEN[el.dataset.v]; render(); return; }
   if(a==='saveBrand'){ if(!can('settings')) return;
     saveSettings({company:document.getElementById('cmp').value||'DIMAX-NEO',slogan:document.getElementById('slg').value},t('saved')); return; }
   if(a==='saveReq'){ if(!can('settings')) return; const o={}; document.querySelectorAll('[data-s]').forEach(i=>{ o[i.dataset.s]=i.value; });
+    const cE=document.getElementById('cmp'), sE=document.getElementById('slg'); if(cE) o.company=cE.value||'DIMAX-NEO'; if(sE) o.slogan=sE.value;
     saveSettings(o,t('saved')); return; }
   if(a==='toggleVat'){ if(!can('settings')) return; saveSettings({vatOn:!vatOn()}); return; }
   if(a==='saveRate'){ if(!can('settings')) return; saveSettings({usdRate:+(document.getElementById('rate').value||12650)},t('saved')); return; }
