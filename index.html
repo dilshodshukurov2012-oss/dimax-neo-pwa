@@ -501,7 +501,7 @@ loanOpen:"Открытые", loanClosed:"Закрытые", loanAll:"Все",
  helper:"Помощник хокима", mahalla:"Махалля / район", appNo:"Номер заявки",
  lcomp:"Лизинговая компания", lname:"Название компании",
  editCard:"Редактировать карточку", photo1:"Фото товара", descr:"Описание", specs:"Характеристики",
- specKey:"Параметр", specVal:"Значение", addSpec:"Добавить характеристику", shareCard:"Отправить карточку",
+ specKey:"Параметр", specVal:"Значение", addSpec:"Добавить характеристику", shareCard:"Отправить клиенту",
  memFull:"Память браузера заполнена — уменьшите число фото. В рабочей версии фото уйдут в Firebase Storage.",
  serials:"Заводские номера",
  purchase:"Приход", purchases:"Приходы", batchCur:"Валюта партии", batchRate:"Курс к суму",
@@ -789,7 +789,7 @@ loanOpen:"Ochiq", loanClosed:"Yopilgan", loanAll:"Hammasi",
  helper:"Hokim yordamchisi", mahalla:"Mahalla / tuman", appNo:"Ariza raqami",
  lcomp:"Lizing kompaniyasi", lname:"Kompaniya nomi",
  editCard:"Kartani tahrirlash", photo1:"Tovar surati", descr:"Tavsif", specs:"Xususiyatlar",
- specKey:"Parametr", specVal:"Qiymat", addSpec:"Xususiyat qoʻshish", shareCard:"Kartani yuborish",
+ specKey:"Parametr", specVal:"Qiymat", addSpec:"Xususiyat qoʻshish", shareCard:"Mijozga yuborish",
  memFull:"Brauzer xotirasi toʻldi — suratlar sonini kamaytiring.", serials:"Zavod raqamlari",
  purchase:"Kirim", purchases:"Kirimlar", batchCur:"Partiya valyutasi", batchRate:"Soʻmga kurs",
  extraCosts:"Partiya xarajatlari", extraNote:"Xarajat nima uchun", landedCost:"Xarajatlar bilan tannarx",
@@ -3183,8 +3183,7 @@ function sheetProd(p){
   <div class="btns" style="margin-top:14px">${can('settings')?`<button class="btn ghost" data-act="editCard" data-id="${p.id}" data-k="part">${t('editCard')}</button>`:''}
     <button class="btn" data-act="addFromCard" data-id="${p.id}" ${outOfStock?'disabled':''}>${t('sale')} →</button></div>
   ${myPriceFld(p)}
-  <div class="btns" style="margin-top:8px"><button class="btn ghost sm" data-act="shareItem" data-id="${p.id}" data-k="part">${ic('send')} ${t('shareCard')}</button></div>
-  ${tgCardBtn('part',p.id)}`;
+  <div class="btns" style="margin-top:8px"><button class="btn ghost sm" data-act="shareItem" data-id="${p.id}" data-k="part">${ic('send')} ${t('shareCard')}</button></div>`;
 }
 
 function sheetModel(m){
@@ -3208,7 +3207,6 @@ function sheetModel(m){
   <div class="btns" style="margin-top:14px">${can('settings')?`<button class="btn ghost" data-act="editCard" data-id="${m.id}" data-k="machine">${t('editCard')}</button>`:''}
     <button class="btn ghost" data-act="shareItem" data-id="${m.id}" data-k="machine">${ic('send')} ${t('shareCard')}</button></div>
   ${myPriceFld(m)}
-  ${tgCardBtn('machine',m.id)}
   ${can('cost')?`<div class="btns" style="margin-top:8px"><button class="btn ghost" data-act="newUnit" data-id="${m.id}">${ic('plus')} ${t('addUnit')}</button></div>`:''}
   ${inSt?`<div class="btns" style="margin-top:8px"><button class="btn" data-act="pickUnit" data-id="${m.id}">${t('sale')} →</button></div>`:''}`;
 }
