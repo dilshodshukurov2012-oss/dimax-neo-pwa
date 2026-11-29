@@ -699,7 +699,7 @@ loanOpen:"Открытые", loanClosed:"Закрытые", loanAll:"Все",
  returnSale:"Возврат", returned:"Возвращено", ok:"Готово",
  rent:"Аренда", fuel:"Топливо", salary:"Зарплата", other:"Прочее",
  sys:"Учёт",
- noAccess:"Нет доступа к этому разделу", brandBlock:"Фирменный стиль", secCompany:"Компания и реквизиты", secUz:"На узбекском (для документов)", secTax:"НДС и суд", secMore:"Дополнительно", secSign:"Подпись и печать", secSecurity:"Безопасность — смена пароля", docCode:"Код в номере документа", secDanger:"Опасная зона", rateHint:"Курс для пересчёта цен и себестоимости товаров, заведённых в долларах. Меняйте вручную по курсу закупки.", cmpName:"Название компании", cmpSub:"Подпись в чеке",
+ noAccess:"Нет доступа к этому разделу", brandBlock:"Фирменный стиль", secCompany:"Компания и реквизиты", secReq:"Реквизиты компании", secUz:"На узбекском (для документов)", secTax:"НДС и суд", secMore:"Дополнительно", secSign:"Подпись и печать", secSecurity:"Безопасность — смена пароля", docCode:"Код в номере документа", secDanger:"Опасная зона", rateHint:"Курс для пересчёта цен и себестоимости товаров, заведённых в долларах. Меняйте вручную по курсу закупки.", cmpName:"Название компании", cmpSub:"Подпись в чеке",
  sumCur:"сум", rest:"Остаток к оплате", machStock:"Техника в наличии", noUnits:"Нет машин в наличии",
  branchesTab:"Филиалы", branchAwaiting:"Ожидается (лизинг, Smart market)",
  branchDebtOwner:"Долг филиала DIMAX-NEO", branchDebtGoods:"За переданный товар (себестоимость)",
@@ -983,7 +983,7 @@ loanOpen:"Ochiq", loanClosed:"Yopilgan", loanAll:"Hammasi",
  returnSale:"Qaytarish", returned:"Qaytarildi", ok:"Tayyor",
  rent:"Ijara", fuel:"Yoqilgʻi", salary:"Oylik", other:"Boshqa",
  sys:"Hisob",
- noAccess:"Bu boʻlimga ruxsat yoʻq", brandBlock:"Firma uslubi", secCompany:"Kompaniya va rekvizitlar", secUz:"Oʻzbekcha (hujjatlar uchun)", secTax:"QQS va sud", secMore:"Qoʻshimcha", secSign:"Imzo va muhr", secSecurity:"Xavfsizlik — parolni oʻzgartirish", docCode:"Hujjat raqamidagi kod", secDanger:"Xavfli hudud", rateHint:"Dollarda kiritilgan tovarlar narxi va tannarxini hisoblash kursi. Xarid kursiga qarab qoʻlda oʻzgartiring.", cmpName:"Kompaniya nomi", cmpSub:"Chekdagi izoh",
+ noAccess:"Bu boʻlimga ruxsat yoʻq", brandBlock:"Firma uslubi", secCompany:"Kompaniya va rekvizitlar", secReq:"Kompaniya rekvizitlari", secUz:"Oʻzbekcha (hujjatlar uchun)", secTax:"QQS va sud", secMore:"Qoʻshimcha", secSign:"Imzo va muhr", secSecurity:"Xavfsizlik — parolni oʻzgartirish", docCode:"Hujjat raqamidagi kod", secDanger:"Xavfli hudud", rateHint:"Dollarda kiritilgan tovarlar narxi va tannarxini hisoblash kursi. Xarid kursiga qarab qoʻlda oʻzgartiring.", cmpName:"Kompaniya nomi", cmpSub:"Chekdagi izoh",
  sumCur:"soʻm", rest:"Toʻlanmagan qoldiq", machStock:"Mavjud texnika", noUnits:"Mavjud mashina yoʻq",
  branchesTab:"Filiallar", branchAwaiting:"Kutilmoqda (lizing, Smart market)",
  branchDebtOwner:"Filialning DIMAX-NEOga qarzi", branchDebtGoods:"Berilgan tovar uchun (tannarx)",
@@ -6183,8 +6183,8 @@ function sheetBranchSales(bid){
 /* ---- SETTINGS ---- */
 function screenSettings(){
   const op=k=>!!SETOPEN[k];
-  const sec=(k,title,body,danger)=>`<button class="row" data-act="setSec" data-v="${k}" style="margin-top:6px${danger?';color:var(--bad)':''}">
-    <div class="grow"><div class="t"${danger?' style="color:var(--bad)"':''}>${title}</div></div><div class="s">${op(k)?'▲':'▼'}</div></button>
+  const sec=(k,title,body,danger,sub)=>`<button class="row" data-act="setSec" data-v="${k}" style="margin-top:6px${danger?';color:var(--bad)':''}">
+    <div class="grow"><div class="t"${danger?' style="color:var(--bad)"':''}>${title}</div>${sub?`<div class="s">${sub}</div>`:''}</div><div class="s">${op(k)?'▲':'▼'}</div></button>
     <div style="display:${op(k)?'block':'none'}">${body}</div>`;
   const F=(lbl,key,extra)=>`<div class="fld"><label>${lbl}</label><input class="inp${extra||''}" data-s="${key}" value="${esc(DB.settings[key]||'')}"></div>`;
   const uzBody=F(t('cmpName')+' · UZ','companyUz')+F(t('director')+' · UZ','directorUz')+F(t('address')+' · UZ','addressUz')+F(t('bank')+' · UZ','bankUz');
@@ -6204,22 +6204,23 @@ function screenSettings(){
   </select></div>
   <div class="pad" style="padding-top:0;color:var(--ink-3);font-size:12px">${t(DEMOUTIL_ACT==='wipeOpsAsk'?'wipeOpsHint':'catCleanHint')}</div>
   <div class="btns"><button class="btn ghost" data-act="${DEMOUTIL_ACT==='wipeOpsAsk'?'wipeOpsAsk':'catCleanAsk'}" style="color:var(--bad);border-color:var(--bad)">⚠ ${t('demoUtilRunBtn')}</button></div>`;
-  return header(t('settings'),null,`<button class="iconbtn" data-act="go" data-v="more">${ic('back')}</button>`)+`
-  <div class="sec-t">${t('secCompany')}</div>
-  <div class="fld"><label>${t('cmpName')}</label><input class="inp" id="cmp" value="${esc(DB.settings.company)}"></div>
-  <div class="fld"><label>${t('cmpSub')}</label><input class="inp" id="slg" value="${esc(DB.settings.slogan)}"></div>
-  ${F(t('inn'),'inn')}${F(t('address'),'address')}${F(t('bank'),'bank')}${F(t('mfo'),'mfo',' num')}${F(t('account'),'account')}${F(t('director'),'director')}${F(t('phone'),'phone')}
-  ${sec('uz',t('secUz'),uzBody)}
-  ${sec('tax',t('secTax'),taxBody)}
-  ${sec('more',t('secMore'),moreBody)}
-  <div class="btns" style="margin:12px 0 4px"><button class="btn sm" data-act="saveReq">${t('save')}</button></div>
-  <div class="sec-t">${t('secSign')}</div>
-  <div class="fld"><label>${t('sign')}</label>
+  const signBody=`<div class="fld"><label>${t('sign')}</label>
     ${DB.settings.sign?`<img src="${esc(DB.settings.sign)}" style="max-height:70px;background:#fff;border-radius:8px;padding:6px;border:1px solid var(--line);display:block;margin-bottom:8px">`:''}
     <label class="btn ghost sm" style="cursor:pointer">${ic('scan')} ${t('takePhoto')}<input type="file" accept="image/*" data-simg="sign" style="display:none"></label></div>
   <div class="fld"><label>${t('stampImg')}</label>
     ${DB.settings.stamp?`<img src="${esc(DB.settings.stamp)}" style="max-height:90px;background:#fff;border-radius:8px;padding:6px;border:1px solid var(--line);display:block;margin-bottom:8px">`:''}
-    <label class="btn ghost sm" style="cursor:pointer">${ic('scan')} ${t('takePhoto')}<input type="file" accept="image/*" data-simg="stamp" style="display:none"></label></div>
+    <label class="btn ghost sm" style="cursor:pointer">${ic('scan')} ${t('takePhoto')}<input type="file" accept="image/*" data-simg="stamp" style="display:none"></label></div>`;
+  const reqBody=`<div class="fld"><label>${t('cmpName')}</label><input class="inp" id="cmp" value="${esc(DB.settings.company)}"></div>
+  <div class="fld"><label>${t('cmpSub')}</label><input class="inp" id="slg" value="${esc(DB.settings.slogan)}"></div>
+  ${F(t('inn'),'inn')}${F(t('address'),'address')}${F(t('director'),'director')}${F(t('phone'),'phone')}
+  ${F(t('bank'),'bank')}${F(t('mfo'),'mfo',' num')}${F(t('account'),'account')}
+  <div class="sec-t">${t('secUz')}</div>${uzBody}
+  <div class="sec-t">${t('secTax')}</div>${taxBody}
+  <div class="sec-t">${t('secSign')}</div>${signBody}
+  <div class="sec-t">${t('secMore')}</div>${moreBody}
+  <div class="btns" style="margin:12px 0 4px"><button class="btn sm" data-act="saveReq">${t('save')}</button></div>`;
+  const reqSub=esc((DB.settings.company||'')+(DB.settings.inn?' · '+t('inn')+' '+DB.settings.inn:''));
+  return header(t('settings'),null,`<button class="iconbtn" data-act="go" data-v="more">${ic('back')}</button>`)+`
   <div class="sec-t">${t('rate')}</div>
   <div class="pad" style="padding-top:0;padding-bottom:0;color:var(--ink-3);font-size:12.5px">${t('rateHint')}</div>
   <div class="fld"><input class="inp num" id="rate" inputmode="numeric" value="${DB.settings.usdRate}"></div>
@@ -6241,7 +6242,8 @@ function screenSettings(){
     <button class="btn ghost sm" style="flex:1 0 auto" data-act="backupExport">⬇ ${t('backupExportBtn')}</button>
     <label class="btn ghost sm" style="flex:1 0 auto;cursor:pointer;text-align:center">⬆ ${t('backupImportBtn')}<input type="file" accept="application/json,.json" data-backupimport style="display:none"></label>
   </div>
-  <div style="margin-top:18px">${sec('danger','⚠ '+t('secDanger'),dangerBody,true)}</div>
+  <div style="margin-top:18px">${sec('req',t('secReq'),reqBody,false,reqSub)}</div>
+  <div style="margin-top:12px">${sec('danger','⚠ '+t('secDanger'),dangerBody,true)}</div>
   <div style="height:20px"></div>`;
 }
 /* ---- Очистка демо-каталога (2026-09, по прямому решению Владельца) ----
