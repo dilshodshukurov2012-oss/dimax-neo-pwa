@@ -5972,6 +5972,10 @@ function exportXlsxFile(fileNameBase, sheets){
       const wb=XLSX.utils.book_new();
       (sheets||[]).forEach(sh=>{
         const ws=XLSX.utils.json_to_sheet(sh.rows&&sh.rows.length?sh.rows:[{'—':''}]);
+        { // v26.96: ширина колонок по заголовку и содержимому (раньше длинные заголовки обрезались)
+          const rows0=(sh.rows&&sh.rows.length?sh.rows:[{'—':''}]).slice(0,200), keys=Object.keys(rows0[0]||{});
+          ws['!cols']=keys.map(k=>({wch:Math.min(42,Math.max(10,String(k).length+2,...rows0.map(r=>String(r[k]==null?'':r[k]).length+2)))}));
+        }
         XLSX.utils.book_append_sheet(wb, ws, String(sh.name).slice(0,31));
       });
       XLSX.writeFile(wb, fileNameBase+'_'+xlsxDateStr()+'.xlsx');
@@ -6189,6 +6193,7 @@ function parseBulkPurchaseRows(rawRows){
     if(!existingProd){
       nameRu=String(row['Название RU']||'').trim();
       if(!nameRu){ errors.push({article, reason:t('xlsxNoName')}); return; }
+      if(!supArt) supArt=article; // v26.96: у новой карточки артикул поставщика = «Артикул» из файла, если колонка пуста
     }
     items.push({article, qty, price, costUzs, usd:usdRaw, sellPrice, existingProd, row, nameRu, supArt});
   });
