@@ -652,7 +652,8 @@ loanOpen:"Открытые", loanClosed:"Закрытые", loanAll:"Все",
  xlsxDupArticle:"уже есть в базе", xlsxNoArticle:"нет артикула", xlsxNoName:"нет названия",
  xlsxAdded:"Добавлено", xlsxSkippedDup:"Пропущено", xlsxErrorsCount:"Ошибок",
  bulkPurBtn:"Импорт прихода из Excel", bulkPurTitle:"Массовый приход из Excel",
- bulkPurHint:"Название RU/UZ, категория и бренд нужны только для НОВЫХ артикулов, которых ещё нет в каталоге — для уже существующих эти поля игнорируются.",
+ bulkPurHint:"Название RU/UZ и бренд нужны только для НОВЫХ артикулов, которых ещё нет в каталоге. Категория для новых артикулов выбирается выше, колонка «Категория» в файле не читается. Для уже существующих артикулов эти поля игнорируются.",
+ bulkPurCatLbl:"Категория для новых товаров", bulkPurCatPick:"— выберите категорию —", bulkPurCatNeed:"Выберите категорию для новых товаров", bulkPurCatNewNeed:"Введите название новой категории",
  bulkPurDupInFile:"Повторяющийся артикул в файле", bulkPurBadQty:"Количество должно быть больше 0",
  bulkPurBadPrice:"Укажите цену закупки (число больше 0)", bulkPurBadSellPrice:"Укажите цену продажи (число больше 0)",
  bulkPurNeedSupplierWh:"Выберите поставщика и склад",
@@ -951,7 +952,8 @@ loanOpen:"Ochiq", loanClosed:"Yopilgan", loanAll:"Hammasi",
  xlsxDupArticle:"bazada allaqachon bor", xlsxNoArticle:"artikul yoʻq", xlsxNoName:"nomi yoʻq",
  xlsxAdded:"Qoʻshildi", xlsxSkippedDup:"Oʻtkazib yuborildi", xlsxErrorsCount:"Xatolar",
  bulkPurBtn:"Excel'dan kirim import", bulkPurTitle:"Excel orqali ommaviy kirim",
- bulkPurHint:"RU/UZ nomi, kategoriya va brend faqat YANGI artikullar uchun kerak — mavjud artikullar uchun bu maydonlar eʼtiborga olinmaydi.",
+ bulkPurHint:"RU/UZ nomi va brend faqat katalogda yoʻq YANGI artikullar uchun kerak. Yangi artikullar kategoriyasi yuqorida tanlanadi, fayldagi «Категория» ustuni oʻqilmaydi. Mavjud artikullar uchun bu maydonlar eʼtiborga olinmaydi.",
+ bulkPurCatLbl:"Yangi tovarlar uchun kategoriya", bulkPurCatPick:"— kategoriyani tanlang —", bulkPurCatNeed:"Yangi tovarlar uchun kategoriyani tanlang", bulkPurCatNewNeed:"Yangi kategoriya nomini kiriting",
  bulkPurDupInFile:"Faylda artikul takrorlangan", bulkPurBadQty:"Miqdor 0 dan katta boʻlishi kerak",
  bulkPurBadPrice:"Xarid narxini kiriting (0 dan katta son)", bulkPurBadSellPrice:"Sotish narxini kiriting (0 dan katta son)",
  bulkPurNeedSupplierWh:"Yetkazib beruvchi va omborni tanlang",
@@ -6050,7 +6052,9 @@ function sheetPurNewChoice(){
 let BULKPUR=null;
 function newBulkPur(){ return {supplierId:(DB.suppliers[0]||{}).id||'', whId:SWH||ME.whId,
   // v26.55: валюта цен в файле, курс и доп. расходы на партию — из них сервер считает себестоимость в сумах
-  cur:'UZS', rate:String((DB.settings&&DB.settings.usdRate)||''), extra:'', extraNote:''}; }
+  cur:'UZS', rate:String((DB.settings&&DB.settings.usdRate)||''), extra:'', extraNote:'',
+  // v26.90: категория для НОВЫХ артикулов выбирается здесь явно; колонка «Категория» в файле больше не читается
+  catId:'', catNewRu:''}; }
 // число из Excel/поля ввода: запятая = точка, пробелы игнорируются; пусто → null; не число → NaN. Без округления.
 const numIn=v=>{ if(typeof v==='number') return v; const s=String(v==null?'':v).replace(/\s+/g,'').replace(',','.'); return s===''?null:(/^-?\d+(\.\d+)?$/.test(s)?Number(s):NaN); };
 function sheetBulkPurchase(){
@@ -6061,6 +6065,11 @@ function sheetBulkPurchase(){
       <button class="btn ghost" style="width:auto;padding:0 14px;flex:none" data-act="purNewSup">+</button></div></div>
   <div class="fld"><label>${t('stock')}</label><select class="inp" data-bp="whId">
     ${whSort(DB.warehouses).map(w=>`<option value="${w.id}"${BULKPUR.whId===w.id?' selected':''}>${esc(whName(w.id))}</option>`).join('')}</select></div>
+  <div class="fld"><label>${t('bulkPurCatLbl')}</label><select class="inp" data-bp="catId">
+    <option value=""${BULKPUR.catId?'':' selected'}>${t('bulkPurCatPick')}</option>
+    ${DB.categories.map(c=>`<option value="${c.id}"${BULKPUR.catId===c.id?' selected':''}>${esc(c[L]||c.ru)}</option>`).join('')}
+    <option value="__new__"${BULKPUR.catId==='__new__'?' selected':''}>${t('addCategoryOpt')}</option></select></div>
+  ${BULKPUR.catId==='__new__'?`<div class="fld"><label>${t('catNameRu')} *</label><input class="inp" data-bp="catNewRu" placeholder="${t('catNameRu')}" value="${esc(BULKPUR.catNewRu)}"></div>`:''}
   <div class="fld"><label>${t('bulkPurCurLbl')}</label><select class="inp" data-bp="cur">
     <option value="UZS"${BULKPUR.cur!=='USD'?' selected':''}>${t('curUZSLbl')}</option>
     <option value="USD"${BULKPUR.cur==='USD'?' selected':''}>${t('curUSDLbl')}</option></select></div>
@@ -6116,16 +6125,17 @@ function parseBulkPurchaseRows(rawRows){
 // регистра, автосоздание при отсутствии) — а сам приход собирается и проводится через commitPurchase().
 async function commitBulkPurchase(parsed){
   const newCats=[], newProds=[];
+  let catId=BULKPUR.catId;
+  if(catId==='__new__'){
+    const nm=(BULKPUR.catNewRu||'').trim();
+    const ex=DB.categories.find(c=>(c.ru||'').trim().toLowerCase()===nm.toLowerCase());
+    if(ex) catId=ex.id; else { const c={id:newId(), ru:nm, uz:''}; newCats.push(c); catId=c.id; }
+  }
   const items=parsed.items.map(it=>{
     let prodObj=it.existingProd;
     if(!prodObj){
-      const catText=String(it.row['Категория']||'').trim();
-      let categoryId=(DB.categories[0]||{}).id;
-      if(catText){
-        let cat=DB.categories.concat(newCats).find(c=>(c.ru||'').trim().toLowerCase()===catText.toLowerCase()||(c.uz||'').trim().toLowerCase()===catText.toLowerCase());
-        if(!cat){ cat={id:newId(), ru:catText, uz:''}; newCats.push(cat); }
-        categoryId=cat.id;
-      }
+      // v26.90: категория берётся ТОЛЬКО из выбора в окне прихода; из колонки файла категории не создаются
+      let categoryId=catId;
       const nameUz=String(it.row['Название UZ']||'').trim()||it.nameRu;
       prodObj={id:newId(),kind:'part',article:it.article,nameRu:it.nameRu,nameUz,categoryId,
         brand:String(it.row['Бренд']||'').trim(), cost:0, price:0, cur:'UZS', minStock:3,
@@ -8052,6 +8062,11 @@ document.addEventListener('change',e=>{
         SHEET=()=>sheetImportResult({added:[],skipped:[],errors:parsed.errors}); render();
         toast(t('xlsxImportSummary').replace('{a}','0').replace('{s}','0').replace('{e}',parsed.errors.length));
         return;
+      }
+      // v26.90: для новых артикулов категория должна быть выбрана заранее; иначе ничего не записываем
+      if(parsed.items.some(it=>!it.existingProd)){
+        if(!BULKPUR.catId){ toast('⚠ '+t('bulkPurCatNeed')); return; }
+        if(BULKPUR.catId==='__new__'&&!(BULKPUR.catNewRu||'').trim()){ toast('⚠ '+t('bulkPurCatNewNeed')); return; }
       }
       commitBulkPurchase(parsed).then(({data,error})=>{ if(error) return;
         BULKPUR=null; const p=DB.purchases.find(x=>x.id===data.id); SHEET=p?()=>sheetPurView(p):null; VIEW='purchases'; render();
