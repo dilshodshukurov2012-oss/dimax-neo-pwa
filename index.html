@@ -652,7 +652,7 @@ loanOpen:"Открытые", loanClosed:"Закрытые", loanAll:"Все",
  xlsxDupArticle:"уже есть в базе", xlsxNoArticle:"нет артикула", xlsxNoName:"нет названия",
  xlsxAdded:"Добавлено", xlsxSkippedDup:"Пропущено", xlsxErrorsCount:"Ошибок",
  bulkPurBtn:"Импорт прихода из Excel", bulkPurTitle:"Массовый приход из Excel",
- bulkPurHint:"Название RU/UZ и бренд нужны только для НОВЫХ артикулов, которых ещё нет в каталоге. Категория для новых артикулов выбирается выше, колонка «Категория» в файле не читается. Для уже существующих артикулов эти поля игнорируются. Необязательная колонка «Цена закупки, $» записывается в карточку товара (закупочная цена в долларах); если она пустая, прежняя цена в карточке не меняется.",
+ bulkPurHint:"Название RU/UZ и бренд нужны только для НОВЫХ артикулов, которых ещё нет в каталоге. Категория для новых артикулов выбирается выше, колонка «Категория» в файле не читается. Для уже существующих артикулов эти поля игнорируются. Необязательная колонка «Цена закупки, $» записывается в карточку товара (закупочная цена в долларах); если она пустая, прежняя цена в карточке не меняется. Колонка «Артикул поставщика» сохраняется на карточке у выбранного поставщика. Колонка «Привязать к артикулу карточки» добавляет позицию в уже существующую карточку (по её артикулу или артикулу любого поставщика); если колонка пуста, карточка ищется по «Артикулу» (в том числе среди артикулов этого поставщика), иначе создаётся новая.", bulkPurNoLink:"Привязать к артикулу карточки: такая карточка не найдена", bulkPurDupCard:"Две строки файла ведут в одну карточку — объедините их",
  bulkPurCatLbl:"Категория для новых товаров", bulkPurCatPick:"— выберите категорию —", bulkPurCatNeed:"Выберите категорию для новых товаров", bulkPurCatNewNeed:"Введите название новой категории",
  bulkPurDupInFile:"Повторяющийся артикул в файле", bulkPurBadQty:"Количество должно быть больше 0",
  bulkPurBadPrice:"Укажите цену закупки (число больше 0)", bulkPurBadSellPrice:"Укажите цену продажи (число больше 0)",
@@ -952,7 +952,7 @@ loanOpen:"Ochiq", loanClosed:"Yopilgan", loanAll:"Hammasi",
  xlsxDupArticle:"bazada allaqachon bor", xlsxNoArticle:"artikul yoʻq", xlsxNoName:"nomi yoʻq",
  xlsxAdded:"Qoʻshildi", xlsxSkippedDup:"Oʻtkazib yuborildi", xlsxErrorsCount:"Xatolar",
  bulkPurBtn:"Excel'dan kirim import", bulkPurTitle:"Excel orqali ommaviy kirim",
- bulkPurHint:"RU/UZ nomi va brend faqat katalogda yoʻq YANGI artikullar uchun kerak. Yangi artikullar kategoriyasi yuqorida tanlanadi, fayldagi «Категория» ustuni oʻqilmaydi. Mavjud artikullar uchun bu maydonlar eʼtiborga olinmaydi. Ixtiyoriy «Цена закупки, $» ustuni mahsulot kartochkasiga (dollardagi xarid narxi) yoziladi; boʻsh boʻlsa, kartochkadagi eski narx oʻzgarmaydi.",
+ bulkPurHint:"RU/UZ nomi va brend faqat katalogda yoʻq YANGI artikullar uchun kerak. Yangi artikullar kategoriyasi yuqorida tanlanadi, fayldagi «Категория» ustuni oʻqilmaydi. Mavjud artikullar uchun bu maydonlar eʼtiborga olinmaydi. Ixtiyoriy «Цена закупки, $» ustuni mahsulot kartochkasiga (dollardagi xarid narxi) yoziladi; boʻsh boʻlsa, kartochkadagi eski narx oʻzgarmaydi. «Артикул поставщика» ustuni tanlangan yetkazib beruvchi uchun kartochkada saqlanadi. «Привязать к артикулу карточки» ustuni qatorni mavjud kartochkaga qoʻshadi (uning artikuli yoki istalgan yetkazib beruvchi artikuli boʻyicha); ustun boʻsh boʻlsa, kartochka «Артикул» boʻyicha (shu yetkazib beruvchi artikullari ichidan ham) qidiriladi, topilmasa yangisi yaratiladi.", bulkPurNoLink:"Kartochka artikuliga bogʻlash: bunday kartochka topilmadi", bulkPurDupCard:"Fayldagi ikki qator bitta kartochkaga olib boradi — ularni birlashtiring",
  bulkPurCatLbl:"Yangi tovarlar uchun kategoriya", bulkPurCatPick:"— kategoriyani tanlang —", bulkPurCatNeed:"Yangi tovarlar uchun kategoriyani tanlang", bulkPurCatNewNeed:"Yangi kategoriya nomini kiriting",
  bulkPurDupInFile:"Faylda artikul takrorlangan", bulkPurBadQty:"Miqdor 0 dan katta boʻlishi kerak",
  bulkPurBadPrice:"Xarid narxini kiriting (0 dan katta son)", bulkPurBadSellPrice:"Sotish narxini kiriting (0 dan katta son)",
@@ -6140,14 +6140,18 @@ function sheetBulkPurchase(){
 function bulkPurTemplateRows(){
   return [{'Артикул':'ABC-0001','Название RU':'Пример детали','Название UZ':'Namuna detali',
     'Категория':(DB.categories[0]?DB.categories[0].ru:'Разное'),
-    'Количество':10,'Цена закупки':10000,'Цена продажи':15000,'Бренд':'Бренд','Себестоимость, сум':'','Цена закупки, $':0.8}];
+    'Количество':10,'Цена закупки':10000,'Цена продажи':15000,'Бренд':'Бренд','Себестоимость, сум':'','Цена закупки, $':0.8,'Артикул поставщика':'','Привязать к артикулу карточки':''}];
 }
 // Валидация КАЖДОЙ строки — РОВНО те же правила, что и у ручного purCommit: qty>0, цена закупки и
 // цена продажи — конечные числа >0. Артикул без названия (когда товара ещё нет в каталоге) и
 // повторяющийся в файле артикул — тоже ошибки. НИЧЕГО не пишем в DB на этом шаге (только читаем) —
 // это чистая проверка "прошло бы всё целиком или нет", чтобы гарантировать всё-или-ничего.
 function parseBulkPurchaseRows(rawRows){
-  const errors=[], items=[], seen=new Set();
+  const errors=[], items=[], seen=new Set(), seenProd=new Set();
+  // v26.95: поиск карточки по её артикулу или по артикулу поставщика (productSuppliers)
+  const lc=x=>String(x||'').trim().toLowerCase();
+  const byCardArt=a=>DB.products.find(p=>lc(p.article)===lc(a));
+  const bySupArt=(a,sid)=>{ const m=(DB.productSuppliers||[]).find(r=>r.supplierArticle&&lc(r.supplierArticle)===lc(a)&&(!sid||r.supplierId===sid)); return m?DB.products.find(p=>p.id===m.productId):null; };
   (rawRows||[]).forEach(row=>{
     const article=String(row['Артикул']||'').trim();
     if(!article){ errors.push({article:'—', reason:t('xlsxNoArticle')}); return; }
@@ -6166,13 +6170,27 @@ function parseBulkPurchaseRows(rawRows){
     if(usdRaw!==null&&!(Number.isFinite(usdRaw)&&usdRaw>0)){ errors.push({article, reason:t('bulkPurBadUsd')}); return; }
     const sellPrice=numIn(row['Цена продажи']);
     if(!(Number.isFinite(sellPrice)&&sellPrice>0)){ errors.push({article, reason:t('bulkPurBadSellPrice')}); return; }
-    const existingProd=DB.products.find(p=>p.article.trim().toLowerCase()===article.toLowerCase());
+    const sArtRaw=String(row['Артикул поставщика']||'').trim();
+    const linkRaw=String(row['Привязать к артикулу карточки']||'').trim();
+    let existingProd=null, supArt=sArtRaw;
+    if(linkRaw){
+      existingProd=byCardArt(linkRaw)||bySupArt(linkRaw,null);
+      if(!existingProd){ errors.push({article, reason:t('bulkPurNoLink')}); return; }
+      if(!supArt) supArt=article;
+    } else {
+      existingProd=byCardArt(article);
+      if(!existingProd){ existingProd=bySupArt(article,BULKPUR&&BULKPUR.supplierId); if(existingProd&&!supArt) supArt=article; }
+    }
+    if(existingProd){
+      if(seenProd.has(existingProd.id)){ errors.push({article, reason:t('bulkPurDupCard')}); return; }
+      seenProd.add(existingProd.id);
+    }
     let nameRu='';
     if(!existingProd){
       nameRu=String(row['Название RU']||'').trim();
       if(!nameRu){ errors.push({article, reason:t('xlsxNoName')}); return; }
     }
-    items.push({article, qty, price, costUzs, usd:usdRaw, sellPrice, existingProd, row, nameRu});
+    items.push({article, qty, price, costUzs, usd:usdRaw, sellPrice, existingProd, row, nameRu, supArt});
   });
   if(!items.length&&!errors.length) errors.push({article:'—', reason:t('nothing')});
   return {items, errors};
@@ -6200,7 +6218,7 @@ async function commitBulkPurchase(parsed){
       newProds.push(prodObj);
     }
     return {kind:'part', pid:prodObj.id, article:prodObj.article, name:pname(prodObj),
-      qty:it.qty, price:it.price, sellPrice:it.sellPrice, costUzs:it.costUzs!==null?it.costUzs:undefined, purchaseUsd:it.usd!==null?it.usd:undefined};
+      qty:it.qty, price:it.price, sellPrice:it.sellPrice, costUzs:it.costUzs!==null?it.costUzs:undefined, purchaseUsd:it.usd!==null?it.usd:undefined, supArticle:it.supArt||undefined};
   });
   await insertCatalog(newCats,newProds);
   const usd=BULKPUR.cur==='USD';
