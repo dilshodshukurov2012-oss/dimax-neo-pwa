@@ -520,7 +520,7 @@ loanOpen:"Открытые", loanClosed:"Закрытые", loanAll:"Все",
  needClient:"Выберите клиента", allReceived:"Всё поступило",
  docs:"Документы", fill:"Заполнить", docsNo:"Документы не заполнены", docsOk:"Документы заполнены",
  docsNeed:"Заполните документы по оплате", photo:"Фото квитанции / скриншот", takePhoto:"Снять или выбрать фото",
- docScan:"Скан документа", buyer:"Данные покупателя", fio:"Ф.И.О.", passport:"Паспорт / ПИНФЛ",
+ docScan:"Скан документа", proofPhoto:"Фото товара и покупателя", proofHint:"Сфотографируйте покупателя вместе с полученным товаром. Это подтверждение передачи, если позже будет спор.", buyer:"Данные покупателя", fio:"Ф.И.О.", passport:"Паспорт / ПИНФЛ",
  addr:"Адрес / хозяйство", contractNo:"Номер договора", contractDate:"Дата договора",
  firm:"Название фирмы", inn:"ИНН", director:"Директор / контактное лицо",
  makeContract:"Составить договор", updateContract:"Обновить договор", needFirmInn:"Заполните название фирмы и ИНН",
@@ -821,7 +821,7 @@ loanOpen:"Ochiq", loanClosed:"Yopilgan", loanAll:"Hammasi",
  needClient:"Mijozni tanlang", allReceived:"Hammasi tushgan",
  docs:"Hujjatlar", fill:"Toʻldirish", docsNo:"Hujjatlar toʻldirilmagan", docsOk:"Hujjatlar toʻldirilgan",
  docsNeed:"Toʻlov hujjatlarini toʻldiring", photo:"Kvitansiya surati / skrinshot", takePhoto:"Suratga olish yoki tanlash",
- docScan:"Hujjat skani", buyer:"Xaridor maʼlumotlari", fio:"F.I.Sh.", passport:"Pasport / JShShIR",
+ docScan:"Hujjat skani", proofPhoto:"Mahsulot va xaridor surati", proofHint:"Xaridorni olgan mahsuloti bilan birga suratga oling. Keyinchalik nizo chiqsa, bu topshirilganlik isboti.", buyer:"Xaridor maʼlumotlari", fio:"F.I.Sh.", passport:"Pasport / JShShIR",
  addr:"Manzil / xoʻjalik", contractNo:"Shartnoma raqami", contractDate:"Shartnoma sanasi",
  firm:"Firma nomi", inn:"STIR", director:"Direktor / masʼul shaxs",
  makeContract:"Shartnoma tuzish", updateContract:"Shartnomani yangilash", needFirmInn:"Firma nomi va STIR ni kiriting",
@@ -2067,7 +2067,7 @@ const PAYICON={cash:'wallet',transfer:'bank',card:'card',leasing:'truck',smart:'
 const DOCREQ={
   card:['photo','cardOk'],
   transfer:['contractNo','firm','inn','edoOk'],
-  smart:['bFio','bPassport','bPinfl','bPhone','bPhoto','hFio','hMahalla','hPhone','smartOk'],
+  smart:['bFio','bPassport','bPinfl','bPhone','bPhoto','hFio','hMahalla','hPhone','proof','smartOk'],
   leasing:['bFio','bPassport','bPinfl','bPhone','bPhoto','lname','contractNo'],
   // По прямому решению Владельца продажа "в долг" требует обязательных: срок возврата, телефон,
   // точный адрес проживания и фото паспорта — чтобы долг всегда можно было найти и стребовать.
@@ -2171,7 +2171,7 @@ const isLongWait=p=>p.status==='waiting'&&waitDays(p)>LONGWAIT_DAYS;
 const methodIncomplete=(m,s)=>s.status!=='returned'&&((s.pay||{})[m]||0)>0&&!docsOk(m,(s.docs||{})[m]);
 const myIncompleteMethod=m=>DB.sales.filter(s=>methodIncomplete(m,s)&&(can('allBranches')||s.userId===ME.id)).sort((a,b)=>b.at-a.at);
 const TOUCH_KEYS={
-  smart:['bFio','bPassport','bPinfl','bPhone','bPhoto','hFio','hMahalla','hPhone','appNo','scan'],
+  smart:['bFio','bPassport','bPinfl','bPhone','bPhoto','hFio','hMahalla','hPhone','appNo','scan','proof'],
   transfer:['inn','firm','director','address','contractDate','phone','scan','contractNo'],
   card:['photo']
 };
@@ -2861,7 +2861,8 @@ function docFields(m){
         : `<div class="pad" style="padding-top:0"><span class="pill ${pd.smartOk?'ok':'warn'}">${pd.smartOk?t('smartOk'):t('smartWait')}</span></div>`}`;
     return buyer+`<div class="sec-t">${t('helper')}</div>`
       +F('hFio',t('fio'),1)+F('hMahalla',t('mahalla'),1)+F('hPhone',t('phone'),1,'+998')
-      +F('appNo',t('appNo'),0)+PH('scan',t('docScan'),0)
+      +F('appNo',t('appNo'),0)+PH('proof',t('proofPhoto'),1)
+      +`<div class="pad" style="padding-top:0;font-size:12.5px;color:var(--ink-3)">${t('proofHint')}</div>`
       +smartConfirmBlock;
   }
   if(m==='leasing') return buyer+`<div class="sec-t">${t('lcomp')}</div>`
@@ -2927,10 +2928,10 @@ function sheetReceipt(s){
       <div class="pad" style="padding-top:0"><div style="font-weight:600;font-size:13.5px;margin-bottom:6px">${t('pm_'+m)}</div>
       ${m==='card'?`<span class="pill ${d.cardOk?'ok':'warn'}" style="margin-bottom:8px;display:inline-block">${d.cardOk?t('cardOk'):t('cardWait')}</span>`:''}
       ${m==='smart'?`<span class="pill ${d.smartOk?'ok':'warn'}" style="margin-bottom:8px;display:inline-block">${d.smartOk?t('smartOk'):t('smartWait')}</span>`:''}
-      ${Object.entries(d).filter(([k,v])=>v&&k!=='photo'&&k!=='scan'&&k!=='_docId'&&k!=='edoOk'&&k!=='cardOk'&&k!=='smartOk').map(([k,v])=>
+      ${Object.entries(d).filter(([k,v])=>v&&k!=='photo'&&k!=='scan'&&k!=='proof'&&k!=='_docId'&&k!=='edoOk'&&k!=='cardOk'&&k!=='smartOk').map(([k,v])=>
         `<div style="display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:3px 0;border-bottom:1px solid var(--line-soft)">
           <span style="color:var(--ink-3)">${esc(lbl[k]||k)}</span><span class="mono" style="text-align:right">${esc(v)}</span></div>`).join('')}
-      ${[['photo',d.photo],['scan',d.scan]].filter(([,u])=>safeImgSrc(u)).map(([k,u])=>`<div style="font-size:11px;font-family:var(--m);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin-top:9px;margin-bottom:5px">${k==='photo'?t('receiptPhotoLbl'):t('docScan')}</div><img src="${esc(u)}" style="width:100%;border-radius:10px;border:1px solid var(--line);display:block">`).join('')}
+      ${[['photo',d.photo],['scan',d.scan],['proof',d.proof]].filter(([,u])=>safeImgSrc(u)).map(([k,u])=>`<div style="font-size:11px;font-family:var(--m);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin-top:9px;margin-bottom:5px">${k==='photo'?t('receiptPhotoLbl'):k==='proof'?t('proofPhoto'):t('docScan')}</div><img src="${esc(u)}" style="width:100%;border-radius:10px;border:1px solid var(--line);display:block">`).join('')}
       </div>`).join('');})()}
   <div class="btns"><button class="btn ghost" data-act="copyR">${t('copy')}</button>
   ${canEditDocs(s)&&PAYM.some(k=>s.pay[k]>0&&needsDocs(k))?`<button class="btn ghost" data-act="editDocs" data-id="${s.id}">${t('docs')}</button>`:''}
@@ -3199,7 +3200,7 @@ function psBlock(p){
   return `<div class="sec-t">${t('psTitle')}</div>
   <div class="list">${rows.map(({x,usd},ix)=>{
     const sp=DB.suppliers.find(s=>s.id===x.supplierId);
-    const best=many&&ix===0, pct=many&&ix>0&&min>0?Math.round((usd/min-1)*100):0;
+    const best=many&&ix===0&&rows[1].usd>min+0.005, pct=many&&ix>0&&min>0?Math.round((usd/min-1)*100):0;
     const approx=x.cur!=='USD';
     return `<button class="row" data-act="psEdit" data-id="${x.id}">
       <div class="grow"><div class="t">${esc(sp?sp.name:'—')}</div>
