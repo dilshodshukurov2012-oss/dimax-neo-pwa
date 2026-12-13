@@ -1287,6 +1287,9 @@ const ppKey=v=>{ if(!v) return null; const m=String(v).match(/\/object\/(?:publi
 const photoStale=k=>!PHOTO_URLS[k]||Date.now()-(PHOTO_AT[k]||0)>PHOTO_TTL[k.startsWith('pp:')?'product-photos':'app-photos']*500;
 const PREF_KEY='dimax_prefs_v1'; // язык/тема — настройка телефона, а не общая для всей компании
 function prefs(){ try{ return JSON.parse(localStorage.getItem(PREF_KEY)||'{}')||{}; }catch(e){ return {}; } }
+// v26.115: язык приложения продавца уходит на сервер — Telegram-сообщения идут на том же языке
+let TGLANGSYNCED=null;
+function tgSyncLang(){ try{ if(!ME||ME.role==='admin'||typeof SB==='undefined'||!SB||TGLANGSYNCED===L) return; const v=L; TGLANGSYNCED=v; SB.rpc('rpc_tg_my_lang',{p_lang:v}).then(r=>{ if(r&&r.error) TGLANGSYNCED=null; },()=>{ TGLANGSYNCED=null; }); }catch(e){ TGLANGSYNCED=null; } }
 function setPref(k,v){ try{ const p=prefs(); p[k]=v; localStorage.setItem(PREF_KEY,JSON.stringify(p)); }catch(e){} }
 
 // Понятное сообщение об ошибке Supabase для продавца (никогда не молчим).
@@ -1380,7 +1383,7 @@ function buildDB(){
     writeoffs:R('writeoffs').map(rowIn), invAlerts:R('inv_alerts').map(rowIn), remits:R('remits').map(rowIn), staffDebts:R('staff_debts').map(rowIn),
     inventories:R('inventories').map(rowIn), demands:R('demands').map(rowIn), seasons:R('seasons').map(rowIn), partAlerts:R('part_alerts').map(rowIn), productSuppliers:R('product_suppliers').map(rowIn), loans:buildLoans(R('loans'),R('loan_payments')), seq:+(s0.saleSeq||1000), cleanSeed:true};
   if(ME){ const me=DB.users.find(u=>u.id===ME.id); if(me) ME=me; }
-  L=DB.settings.lang||'ru'; applyTheme();
+  L=DB.settings.lang||'ru'; applyTheme(); tgSyncLang();
 }
 function emptyDB(){ RAW={}; buildDB(); }
 // v26.72: долги Владельца. Даты (taken_at, due_at, paid_at) храним строками 'YYYY-MM-DD' — без часовых поясов.
@@ -7984,7 +7987,7 @@ document.addEventListener('click',e=>{
   if(a==='suppliersXlsx'){ if(!can('cost')) return; exportXlsxFile('DIMAX-NEO_Поставщики', [{name:L==='ru'?'Поставщики':'Yetkazib beruvchilar', rows:suppliersExportRows()}]); return; }
   // v26.48: язык и тема — настройка этого телефона (у продавца нет права менять общие settings)
   if(a==='sndSet'){ setPref('snd',el.dataset.v==='1'); sndUnlock(); if(el.dataset.v==='1') sndPlay('ok'); render(); return; }
-  if(a==='lang'){ L=el.dataset.v; DB.settings.lang=L; setPref('lang',L); render(); return; }
+  if(a==='lang'){ L=el.dataset.v; DB.settings.lang=L; setPref('lang',L); tgSyncLang(); render(); return; }
   if(a==='theme'){ DB.settings.theme=el.dataset.v; setPref('theme',DB.settings.theme); applyTheme(); render(); return; }
   if(a==='moreToggle'){ MOREOPEN=!MOREOPEN; render(); return; }
   if(a==='chPass'){ if(!SB||PWBUSY) return;
