@@ -2820,10 +2820,7 @@ function docFields(m){
     const pd=PAYDOCS[m]||{};
     const isOwner=can('allBranches');
     const tgBlock = pd.photo ? `<div class="btns" style="padding-top:2px"><button class="btn ghost sm" data-act="cardShareTG">${ic('send')} ${t('sendReceiptTG')}</button></div>` : '';
-    const reviewPhoto = pd.photo ? `<div class="pad" style="padding-top:0"><div style="font-size:11px;font-family:var(--m);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px">${t('receiptPhotoLbl')}</div>
-      <img src="${esc(pd.photo)}" style="width:100%;border-radius:10px;border:1px solid var(--line);display:block"></div>` : '';
     const confirmBlock = `<div class="sec-t">${t('cardConfirmSec')}</div>
-      ${reviewPhoto}
       ${isOwner
         ? `<div class="btns" style="padding-top:2px"><button class="btn ${pd.cardOk?'ghost':''} sm" data-act="toggleCardOk">${pd.cardOk?'✓ '+t('cardOk'):t('cardMark')}</button></div>`
         : `<div class="pad" style="padding-top:0"><span class="pill ${pd.cardOk?'ok':'warn'}">${pd.cardOk?t('cardOk'):t('cardWait')}</span></div>`}`;
