@@ -6684,13 +6684,6 @@ function screenSettings(){
     <div style="font-size:11.5px;margin-top:6px;line-height:1.45;color:${(DB.settings.orgApi||'').trim()?'var(--accent)':'var(--ink-3)'}">
       ${(DB.settings.orgApi||'').trim()?'✓ '+(L==='ru'?'Сервис подключён — поиск по ИНН работает':'Xizmat ulangan'):(L==='ru'?'Необязательно. Без ссылки поиск по ИНН берёт данные из справочника фирм (клиенты, уже бывшие в документах).':'Majburiy emas. Havolasiz STIR firmalar spravochnigidan qidiriladi.')}</div>
     ${NETFAIL?`<div style="font-size:11.5px;color:var(--warn);margin-top:6px;line-height:1.45">${t('netBlocked')}</div>`:''}</div>`;
-  const dangerBody=`<div class="pad" style="padding-top:0;color:var(--ink-3);font-size:12.5px">${t('demoUtilHint')}</div>
-  <div class="fld"><select class="inp" id="demoUtilSelect" style="color:var(--bad);border-color:var(--bad)">
-    <option value="catCleanAsk"${DEMOUTIL_ACT!=='wipeOpsAsk'?' selected':''}>${t('catCleanBtn')}</option>
-    <option value="wipeOpsAsk"${DEMOUTIL_ACT==='wipeOpsAsk'?' selected':''}>${t('wipeOpsBtn')}</option>
-  </select></div>
-  <div class="pad" style="padding-top:0;color:var(--ink-3);font-size:12px">${t(DEMOUTIL_ACT==='wipeOpsAsk'?'wipeOpsHint':'catCleanHint')}</div>
-  <div class="btns"><button class="btn ghost" data-act="${DEMOUTIL_ACT==='wipeOpsAsk'?'wipeOpsAsk':'catCleanAsk'}" style="color:var(--bad);border-color:var(--bad)">⚠ ${t('demoUtilRunBtn')}</button></div>`;
   const signBody=`<div class="fld"><label>${t('sign')}</label>
     ${DB.settings.sign?`<img src="${esc(DB.settings.sign)}" style="max-height:70px;background:#fff;border-radius:8px;padding:6px;border:1px solid var(--line);display:block;margin-bottom:8px">`:''}
     <label class="btn ghost sm" style="cursor:pointer">${ic('scan')} ${t('takePhoto')}<input type="file" accept="image/*" data-simg="sign" style="display:none"></label></div>
@@ -6738,7 +6731,6 @@ function screenSettings(){
     <label class="btn ghost sm" style="flex:1 0 auto;cursor:pointer;text-align:center">⬆ ${t('backupImportBtn')}<input type="file" accept="application/json,.json" data-backupimport style="display:none"></label>
   </div>
   <div style="margin-top:18px">${sec('req',t('secReq'),reqBody,false,reqSub)}</div>
-  <div style="margin-top:12px">${sec('danger','⚠ '+t('secDanger'),dangerBody,true)}</div>
   <div style="height:20px"></div>`;
 }
 /* ---- Очистка демо-каталога (2026-09, по прямому решению Владельца) ----
