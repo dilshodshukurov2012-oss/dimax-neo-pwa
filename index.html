@@ -6699,6 +6699,20 @@ function screenSettings(){
   <div class="sec-t">${t('secSign')}</div>${signBody}
   <div class="sec-t">${t('secMore')}</div>${moreBody}
   <div class="btns" style="margin:12px 0 4px"><button class="btn sm" data-act="saveReq">${t('save')}</button></div>`;
+  const secBody=`  <div class="fld"><label>${t('pwCur')}</label><input class="inp" id="pwCur" type="password" autocomplete="current-password"></div>
+  <div class="fld"><label>${t('pwNew')}</label><input class="inp" id="pwNew" type="password" autocomplete="new-password"></div>
+  <div class="fld"><label>${t('pwRep')}</label><input class="inp" id="pwRep" type="password" autocomplete="new-password"></div>
+  <div class="btns"><button class="btn ghost sm" data-act="chPass">${t('pwSave')}</button></div>`;
+  const codeBody=`  <div class="pad" style="padding-bottom:0;color:var(--ink-3);font-size:12.5px">${L==='ru'?'Код попадает в номер документа: 2908QJ-01 — дата, код сотрудника, счётчик за день.':'Kod hujjat raqamiga tushadi: 2908QJ-01'}</div>
+  <div class="list">${DB.users.filter(u=>u.role==='admin').map(u=>`<div class="row" style="flex-wrap:wrap"><div class="tile">${esc(u.name[0])}</div>
+    <div class="grow"><div class="t">${esc(u.name)}</div></div>
+    <input class="inp mono" style="width:74px;padding:9px;text-align:center;text-transform:uppercase" data-uc="${u.id}" maxlength="4" value="${esc(u.code||userCode(u))}">
+  </div>`).join('')}</div>`;
+  const backupBody=`  <div class="pad" style="padding-top:0;color:var(--ink-3);font-size:12.5px">${t('backupHint')}</div>
+  <div class="btns" style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn ghost sm" style="flex:1 0 auto" data-act="backupExport">⬇ ${t('backupExportBtn')}</button>
+    <label class="btn ghost sm" style="flex:1 0 auto;cursor:pointer;text-align:center">⬆ ${t('backupImportBtn')}<input type="file" accept="application/json,.json" data-backupimport style="display:none"></label>
+  </div>`;
   const reqSub=esc((DB.settings.company||'')+(DB.settings.inn?' · '+t('inn')+' '+DB.settings.inn:''));
   return header(t('settings'),null,`<button class="iconbtn" data-act="go" data-v="more">${ic('back')}</button>`)+`
   <div class="sec-t">${t('rate')}</div>
@@ -6713,24 +6727,10 @@ function screenSettings(){
     <button class="iconbtn" data-act="cardDel" data-i="${i}">${ic('x')}</button>
   </div>`).join('')}
   <div class="btns"><button class="btn ghost sm" data-act="cardAdd">${ic('plus')} ${t('cardAddBtn')}</button>${(DB.settings.cards||[]).length?`<button class="btn sm" data-act="cardSave">${t('save')}</button>`:''}</div>
-  <div class="sec-t">${t('secSecurity')}</div>
-  <div class="fld"><label>${t('pwCur')}</label><input class="inp" id="pwCur" type="password" autocomplete="current-password"></div>
-  <div class="fld"><label>${t('pwNew')}</label><input class="inp" id="pwNew" type="password" autocomplete="new-password"></div>
-  <div class="fld"><label>${t('pwRep')}</label><input class="inp" id="pwRep" type="password" autocomplete="new-password"></div>
-  <div class="btns"><button class="btn ghost sm" data-act="chPass">${t('pwSave')}</button></div>
-  <div class="sec-t">${t('docCode')}</div>
-  <div class="pad" style="padding-bottom:0;color:var(--ink-3);font-size:12.5px">${L==='ru'?'Код попадает в номер документа: 2908QJ-01 — дата, код сотрудника, счётчик за день.':'Kod hujjat raqamiga tushadi: 2908QJ-01'}</div>
-  <div class="list">${DB.users.filter(u=>u.role==='admin').map(u=>`<div class="row" style="flex-wrap:wrap"><div class="tile">${esc(u.name[0])}</div>
-    <div class="grow"><div class="t">${esc(u.name)}</div></div>
-    <input class="inp mono" style="width:74px;padding:9px;text-align:center;text-transform:uppercase" data-uc="${u.id}" maxlength="4" value="${esc(u.code||userCode(u))}">
-  </div>`).join('')}</div>
-  <div class="sec-t">${t('backupTitle')}</div>
-  <div class="pad" style="padding-top:0;color:var(--ink-3);font-size:12.5px">${t('backupHint')}</div>
-  <div class="btns" style="display:flex;gap:8px;flex-wrap:wrap">
-    <button class="btn ghost sm" style="flex:1 0 auto" data-act="backupExport">⬇ ${t('backupExportBtn')}</button>
-    <label class="btn ghost sm" style="flex:1 0 auto;cursor:pointer;text-align:center">⬆ ${t('backupImportBtn')}<input type="file" accept="application/json,.json" data-backupimport style="display:none"></label>
-  </div>
-  <div style="margin-top:18px">${sec('req',t('secReq'),reqBody,false,reqSub)}</div>
+  <div style="margin-top:18px">${sec('pw',t('secSecurity'),secBody)}</div>
+  <div style="margin-top:6px">${sec('code',t('docCode'),codeBody)}</div>
+  <div style="margin-top:6px">${sec('backup',t('backupTitle'),backupBody)}</div>
+  <div style="margin-top:6px">${sec('req',t('secReq'),reqBody,false,reqSub)}</div>
   <div style="height:20px"></div>`;
 }
 /* ---- Очистка демо-каталога (2026-09, по прямому решению Владельца) ----
