@@ -6240,6 +6240,9 @@ async function commitBulkPurchase(parsed){
     const ex=DB.categories.find(c=>(c.ru||'').trim().toLowerCase()===nm.toLowerCase());
     if(ex) catId=ex.id; else { const c={id:newId(), ru:nm, uz:''}; newCats.push(c); catId=c.id; }
   }
+  const usdMode=BULKPUR.cur==='USD';
+  // v26.99: при приходе в долларах «Цена закупки» уже в $ — пишем её в карточку как закупочную цену в $
+  const usdOf=it=>it.usd!==null?it.usd:(usdMode?it.price:undefined);
   const items=parsed.items.map(it=>{
     let prodObj=it.existingProd;
     if(!prodObj){
@@ -6247,12 +6250,12 @@ async function commitBulkPurchase(parsed){
       let categoryId=catId;
       const nameUz=String(it.row['Название UZ']||'').trim()||it.nameRu;
       prodObj={id:newId(),kind:'part',article:it.article,nameRu:it.nameRu,nameUz,categoryId,
-        brand:String(it.row['Бренд']||'').trim(), cost:0, purchaseUsd:it.usd!==null?it.usd:0, price:0, cur:'UZS', minStock:3,
+        brand:String(it.row['Бренд']||'').trim(), cost:0, purchaseUsd:usdOf(it)||0, price:0, cur:'UZS', minStock:3,
         barcode:'20'+Math.floor(Math.random()*10000000).toString().padStart(8,'0')};
       newProds.push(prodObj);
     }
     return {kind:'part', pid:prodObj.id, article:prodObj.article, name:pname(prodObj),
-      qty:it.qty, price:it.price, sellPrice:it.sellPrice, costUzs:it.costUzs!==null?it.costUzs:undefined, purchaseUsd:it.usd!==null?it.usd:undefined, supArticle:it.supArt||undefined};
+      qty:it.qty, price:it.price, sellPrice:it.sellPrice, costUzs:it.costUzs!==null?it.costUzs:undefined, purchaseUsd:usdOf(it), supArticle:it.supArt||undefined};
   });
   await insertCatalog(newCats,newProds);
   const usd=BULKPUR.cur==='USD';
