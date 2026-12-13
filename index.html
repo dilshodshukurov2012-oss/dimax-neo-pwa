@@ -4286,8 +4286,22 @@ function moreList(its,myOpenDebt){
   // долг за недостачи: у кого он есть — наверх (в «Деньги и долги»); у Владельца без долга пункт скрыт совсем
   if(myOpenDebt>0){ GR.A.unshift('staffDebt'); GR.R=GR.R.filter(k=>k!=='staffDebt'); }
   const hide=new Set(); if(!myOpenDebt&&ME.role==='admin') hide.add('staffDebt');
+  // v26.105: минимализм — пункты, которые только показывают список событий, скрыты, пока событий нет;
+  // пункты, из которых что-то создают (спрос, инвентаризация, списание), пока пусты — уходят в «Дополнительно».
+  const apprN=(DB.sales||[]).filter(x=>x.discStatus==='pending').length+(DB.writeoffs||[]).filter(w=>w.status==='pending').length
+    +(DB.invAlerts||[]).filter(x=>x.status==='open').length+(DB.partAlerts||[]).filter(x=>x.status==='open').length
+    +(DB.staffDebts||[]).filter(d=>d.status==='open').length+(DB.remits||[]).filter(r=>r.status==='pending').length;
+  if(!apprN) hide.add('discounts');
+  if(!(DB.pendings||[]).some(x=>x.status==='waiting')) hide.add('pendings');
+  if(!(DB.sales||[]).some(x=>shipEntries(x).length)) hide.add('shipments');
+  if(!agSales().length) hide.add('aging');
+  const toRare=new Set();
+  if(!(DB.demands||[]).length) toRare.add('demands');
+  if(!(DB.inventories||[]).length) toRare.add('invHistory');
+  if(!(DB.writeoffs||[]).length) toRare.add('writeoffPick');
   const pick=ks=>ks.map(k=>vis.find(i=>key(i)===k)).filter(i=>i&&!hide.has(key(i)));
-  const A=pick(GR.A), B=pick(GR.B), C=pick(GR.C), R=pick(GR.R), S=pick(['settings']);
+  const A=pick(GR.A), B=pick(GR.B).filter(i=>!toRare.has(key(i))), C=pick(GR.C), R=pick(GR.R), S=pick(['settings']);
+  pick(GR.B).filter(i=>toRare.has(key(i))).forEach(i=>R.push(i));
   const known=new Set([].concat(GR.A,GR.B,GR.C,GR.R,['settings']));
   vis.forEach(i=>{ if(!known.has(key(i))&&!hide.has(key(i))) R.push(i); });   // новый пункт, не попавший в группы, не теряется
   const row=i=>`<button class="row" data-act="${i.act||'go'}" data-v="${i.v||''}">
