@@ -7337,7 +7337,7 @@ document.addEventListener('click',e=>{
 
   if(a==='editCard'){ if(!can('settings')){ toast(t('noAccess')); return; } EDITID=id; EDITKIND=el.dataset.k||'part';
     EDITPROMO=!!((EDITKIND==='machine'?modl(id):prod(id))||{}).promo; TGASK=null; // v26.74
-    const p0=EDITKIND==='part'?prod(id):null; EDITCOST=p0&&can('cost')?{usd:String(p0.purchaseUsd||0),cost:String(p0.cost||0)}:null;
+    const p0=EDITKIND==='part'?prod(id):null; EDITCOST=p0&&can('cost')?{usd:String(p0.purchaseUsd||0),cost:String(Math.round(+p0.cost||0))}:null;
     SHEET=sheetEditCard; render(); return; }
   if(a==='editBack'){ collectCard(); const o=editObj(); SHEET=EDITKIND==='machine'?()=>sheetModel(o):()=>sheetProd(o); render(); return; }
   if(a==='editSave'){ collectCard(); const o=editObj(); if(!o) return;
