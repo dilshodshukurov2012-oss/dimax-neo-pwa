@@ -520,7 +520,7 @@ loanOpen:"Открытые", loanClosed:"Закрытые", loanAll:"Все",
  needClient:"Выберите клиента", allReceived:"Всё поступило",
  docs:"Документы", fill:"Заполнить", docsNo:"Документы не заполнены", docsOk:"Документы заполнены",
  docsNeed:"Заполните документы по оплате", photo:"Фото квитанции / скриншот", takePhoto:"Снять или выбрать фото",
- docScan:"Скан документа", proofPhoto:"Фото техники и покупателя", proofHint:"Сфотографируйте покупателя вместе с полученной техникой. Это подтверждение передачи, если позже будет спор.", proofNeed:"Добавьте фото техники и покупателя", cardsSec:"Карты для оплаты", cardsHint:"Номер и имя владельца видят продавцы при оплате картой. Редактировать может только владелец.", cardNoLbl:"Номер карты", cardHolderLbl:"Имя владельца карты", cardAddBtn:"Добавить карту", cardBad:"Номер карты должен содержать 16 цифр", cardPayTo:"Карта для оплаты", cardCopyBtn:"Скопировать номер", cardCopied:"Номер скопирован", cardNone:"Номер карты не указан. Владелец добавляет его в Настройках → Карты для оплаты.", buyer:"Данные покупателя", fio:"Ф.И.О.", passport:"Паспорт / ПИНФЛ",
+ docScan:"Скан документа", proofPhoto:"Фото техники и покупателя", proofHint:"Сфотографируйте покупателя вместе с полученной техникой. Это подтверждение передачи, если позже будет спор.", proofNeed:"Добавьте фото техники и покупателя", cardsSec:"Карты для оплаты", cardsHint:"Выберите продавца для каждой карты: он увидит при оплате картой только свою. «Общая» карта показывается тем, у кого своей нет. Редактировать может только владелец.", cardForLbl:"Для продавца", cardCommon:"Общая (для всех)", cardNoLbl:"Номер карты", cardHolderLbl:"Имя владельца карты", cardAddBtn:"Добавить карту", cardBad:"Номер карты должен содержать 16 цифр", cardPayTo:"Карта для оплаты", cardCopyBtn:"Скопировать номер", cardCopied:"Номер скопирован", cardNone:"Для вас карта не назначена. Владелец назначает её в Настройках → Карты для оплаты.", buyer:"Данные покупателя", fio:"Ф.И.О.", passport:"Паспорт / ПИНФЛ",
  addr:"Адрес / хозяйство", contractNo:"Номер договора", contractDate:"Дата договора",
  firm:"Название фирмы", inn:"ИНН", director:"Директор / контактное лицо",
  makeContract:"Составить договор", updateContract:"Обновить договор", needFirmInn:"Заполните название фирмы и ИНН",
@@ -821,7 +821,7 @@ loanOpen:"Ochiq", loanClosed:"Yopilgan", loanAll:"Hammasi",
  needClient:"Mijozni tanlang", allReceived:"Hammasi tushgan",
  docs:"Hujjatlar", fill:"Toʻldirish", docsNo:"Hujjatlar toʻldirilmagan", docsOk:"Hujjatlar toʻldirilgan",
  docsNeed:"Toʻlov hujjatlarini toʻldiring", photo:"Kvitansiya surati / skrinshot", takePhoto:"Suratga olish yoki tanlash",
- docScan:"Hujjat skani", proofPhoto:"Texnika va xaridor surati", proofHint:"Xaridorni olgan texnikasi bilan birga suratga oling. Keyinchalik nizo chiqsa, bu topshirilganlik isboti.", proofNeed:"Texnika va xaridor suratini qoʻshing", cardsSec:"Toʻlov kartalari", cardsHint:"Karta raqami va egasining ismini sotuvchilar karta orqali toʻlovda koʻradi. Faqat egasi tahrirlay oladi.", cardNoLbl:"Karta raqami", cardHolderLbl:"Karta egasining ismi", cardAddBtn:"Karta qoʻshish", cardBad:"Karta raqami 16 ta raqamdan iborat boʻlishi kerak", cardPayTo:"Toʻlov kartasi", cardCopyBtn:"Raqamni nusxalash", cardCopied:"Raqam nusxalandi", cardNone:"Karta raqami kiritilmagan. Egasi uni Sozlamalar → Toʻlov kartalari boʻlimida qoʻshadi.", buyer:"Xaridor maʼlumotlari", fio:"F.I.Sh.", passport:"Pasport / JShShIR",
+ docScan:"Hujjat skani", proofPhoto:"Texnika va xaridor surati", proofHint:"Xaridorni olgan texnikasi bilan birga suratga oling. Keyinchalik nizo chiqsa, bu topshirilganlik isboti.", proofNeed:"Texnika va xaridor suratini qoʻshing", cardsSec:"Toʻlov kartalari", cardsHint:"Har bir karta uchun sotuvchini tanlang: u karta orqali toʻlovda faqat oʻz kartasini koʻradi. «Umumiy» karta oʻz kartasi yoʻq sotuvchilarga koʻrsatiladi. Faqat egasi tahrirlay oladi.", cardForLbl:"Sotuvchi uchun", cardCommon:"Umumiy (hamma uchun)", cardNoLbl:"Karta raqami", cardHolderLbl:"Karta egasining ismi", cardAddBtn:"Karta qoʻshish", cardBad:"Karta raqami 16 ta raqamdan iborat boʻlishi kerak", cardPayTo:"Toʻlov kartasi", cardCopyBtn:"Raqamni nusxalash", cardCopied:"Raqam nusxalandi", cardNone:"Sizga karta biriktirilmagan. Egasi uni Sozlamalar → Toʻlov kartalari boʻlimida biriktiradi.", buyer:"Xaridor maʼlumotlari", fio:"F.I.Sh.", passport:"Pasport / JShShIR",
  addr:"Manzil / xoʻjalik", contractNo:"Shartnoma raqami", contractDate:"Shartnoma sanasi",
  firm:"Firma nomi", inn:"STIR", director:"Direktor / masʼul shaxs",
  makeContract:"Shartnoma tuzish", updateContract:"Shartnomani yangilash", needFirmInn:"Firma nomi va STIR ni kiriting",
@@ -2064,7 +2064,11 @@ const startOfDay=ts=>{const d=new Date(ts);d.setHours(0,0,0,0);return d.getTime(
 const PAYM=['cash','transfer','card','leasing','smart','debt'];
 const PAYSEL=['cash','transfer','card','leasing','smart','debt'];
 const cardFmt=v=>String(v||'').replace(/\D/g,'').replace(/(\d{4})(?=\d)/g,'$1 ').trim();
-const cardsCollect=()=>{ const out=[]; document.querySelectorAll('[data-cardno]').forEach(inp=>{ const nm=document.querySelector('[data-cardnm="'+inp.dataset.cardno+'"]'); out.push({no:inp.value,name:nm?nm.value.trim():''}); }); return out; };
+const cardsCollect=()=>{ const out=[]; document.querySelectorAll('[data-cardno]').forEach(inp=>{ const nm=document.querySelector('[data-cardnm="'+inp.dataset.cardno+'"]'); const sl=document.querySelector('[data-cardsl="'+inp.dataset.cardno+'"]'); out.push({no:inp.value,name:nm?nm.value.trim():'',uid:sl?sl.value:''}); }); return out; };
+// v26.108: карта закреплена за продавцом (uid). Продавец видит свои карты; если своей нет — «общие» (без uid).
+const cardOut=c=>{ const o={no:cardFmt(c.no),name:c.name}; if(c.uid) o.uid=c.uid; return o; };
+const cardsFor=uid=>{ const all=(DB.settings.cards||[]).map((c,i)=>Object.assign({},c,{_i:i})).filter(c=>c.no);
+  const own=all.filter(c=>c.uid&&c.uid===uid); return own.length?own:all.filter(c=>!c.uid); };
 const PAYICON={cash:'wallet',transfer:'bank',card:'card',leasing:'truck',smart:'inv',debt:'doc'};
 const DOCREQ={
   card:['photo','cardOk'],
@@ -2824,9 +2828,10 @@ function docFields(m){
       ${isOwner
         ? `<div class="btns" style="padding-top:2px"><button class="btn ${pd.cardOk?'ghost':''} sm" data-act="toggleCardOk">${pd.cardOk?'✓ '+t('cardOk'):t('cardMark')}</button></div>`
         : `<div class="pad" style="padding-top:0"><span class="pill ${pd.cardOk?'ok':'warn'}">${pd.cardOk?t('cardOk'):t('cardWait')}</span></div>`}`;
-    const cds=(DB.settings.cards||[]).filter(c=>c.no);
+    const eSale=EDITSALE?DB.sales.find(x=>x.id===EDITSALE):null;
+    const cds=cardsFor(eSale?eSale.userId:(ME&&ME.id));
     const selIx=Math.max(0,cds.findIndex(c=>c.no===pd.cardNo));
-    const cardBlock=cds.length?`<div class="sec-t">${t('cardPayTo')}</div><div class="list">${cds.map((c,i)=>`<div class="row" ${cds.length>1?`data-act="cardPick" data-i="${i}"`:''} style="${i===selIx&&cds.length>1?'border-color:var(--accent)':''}">
+    const cardBlock=cds.length?`<div class="sec-t">${t('cardPayTo')}</div><div class="list">${cds.map((c,i)=>`<div class="row" ${cds.length>1?`data-act="cardPick" data-i="${c._i}"`:''} style="${i===selIx&&cds.length>1?'border-color:var(--accent)':''}">
         <div class="grow"><div class="t mono" style="font-size:17px">${esc(c.no)}</div><div class="s">${esc(c.name||'')}</div></div>
         ${cds.length>1&&i===selIx?'<span class="pill ok">✓</span>':''}
         <button class="btn ghost sm" style="width:auto;flex:none" data-act="cardCopy" data-no="${esc(c.no)}">${t('cardCopyBtn')}</button></div>`).join('')}</div>`
@@ -6705,7 +6710,11 @@ function screenSettings(){
   ${(DB.settings.cards||[]).map((c,i)=>`<div class="fld" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
     <input class="inp num" style="flex:1 1 100%" data-cardno="${i}" inputmode="numeric" placeholder="${t('cardNoLbl')}" value="${esc(c.no||'')}">
     <input class="inp" style="flex:1" data-cardnm="${i}" placeholder="${t('cardHolderLbl')}" value="${esc(c.name||'')}">
-    <button class="iconbtn" data-act="cardDel" data-i="${i}">${ic('x')}</button></div>`).join('')}
+    <button class="iconbtn" data-act="cardDel" data-i="${i}">${ic('x')}</button>
+    <select class="inp" style="flex:1 1 100%" data-cardsl="${i}" aria-label="${t('cardForLbl')}">
+      <option value="">${t('cardCommon')}</option>
+      ${DB.users.filter(u=>u.role==='manager'||u.role==='admin').map(u=>`<option value="${esc(u.id)}" ${c.uid===u.id?'selected':''}>${esc((u.name||u.login||'').trim())}${u.role==='admin'?(DB.settings.lang==='uz'?' (Egasi)':' (Владелец)'):''}</option>`).join('')}
+    </select></div>`).join('')}
   <div class="btns"><button class="btn ghost sm" data-act="cardAdd">${ic('plus')} ${t('cardAddBtn')}</button>${(DB.settings.cards||[]).length?`<button class="btn sm" data-act="cardSave">${t('save')}</button>`:''}</div>
   <div class="sec-t">${t('secSecurity')}</div>
   <div class="fld"><label>${t('pwCur')}</label><input class="inp" id="pwCur" type="password" autocomplete="current-password"></div>
@@ -7289,7 +7298,7 @@ document.addEventListener('click',e=>{
     // Наличные и долг подобной проверки не требуют.
     const bad=PAYROWS.filter(r=>needsDocs(r.m)&&!docsOkPreCommit(r.m));
     if(bad.length){ toast(t('docsNeed')+': '+bad.map(r=>t('pm_'+r.m)).join(', ')); return; }
-    if(pay.card>0&&PAYDOCS.card&&!PAYDOCS.card.cardNo){ const c0=(DB.settings.cards||[]).find(c=>c.no); if(c0){ PAYDOCS.card.cardNo=c0.no; PAYDOCS.card.cardHolder=c0.name||''; } }
+    if(pay.card>0&&PAYDOCS.card&&!PAYDOCS.card.cardNo){ const c0=cardsFor(ME&&ME.id)[0]; if(c0){ PAYDOCS.card.cardNo=c0.no; PAYDOCS.card.cardHolder=c0.name||''; } }
     const hasMach=CART.some(i=>i.kind==='machine');
     if(hasMach&&!String((PAYDOCS.delivery||{}).proof||'').trim()){ toast(t('proofNeed')); return; }
     // Финальная проверка перед списанием — на случай, если состояние товара/техники изменилось
@@ -8043,11 +8052,11 @@ document.addEventListener('click',e=>{
     const cE=document.getElementById('cmp'), sE=document.getElementById('slg'); if(cE) o.company=cE.value||'DIMAX-NEO'; if(sE) o.slogan=sE.value;
     saveSettings(o,t('saved')); return; }
   if(a==='toggleVat'){ if(!can('settings')) return; saveSettings({vatOn:!vatOn()}); return; }
-  if(a==='cardAdd'){ if(!can('settings')) return; DB.settings.cards=cardsCollect().concat([{no:'',name:''}]); render(); return; }
-  if(a==='cardDel'){ if(!can('settings')) return; const arr=cardsCollect(); arr.splice(+el.dataset.i,1); DB.settings.cards=arr; saveSettings({cards:arr.filter(c=>String(c.no).replace(/\D/g,'')).map(c=>({no:cardFmt(c.no),name:c.name}))},t('saved')); render(); return; }
+  if(a==='cardAdd'){ if(!can('settings')) return; DB.settings.cards=cardsCollect().concat([{no:'',name:'',uid:''}]); render(); return; }
+  if(a==='cardDel'){ if(!can('settings')) return; const arr=cardsCollect(); arr.splice(+el.dataset.i,1); DB.settings.cards=arr; saveSettings({cards:arr.filter(c=>String(c.no).replace(/\D/g,'')).map(cardOut)},t('saved')); render(); return; }
   if(a==='cardSave'){ if(!can('settings')) return; const arr=cardsCollect().filter(c=>String(c.no).trim()||c.name);
     if(arr.some(c=>String(c.no).replace(/\D/g,'').length!==16)){ toast(t('cardBad')); return; }
-    const out=arr.map(c=>({no:cardFmt(c.no),name:c.name})); DB.settings.cards=out; saveSettings({cards:out},t('saved')); render(); return; }
+    const out=arr.map(cardOut); DB.settings.cards=out; saveSettings({cards:out},t('saved')); render(); return; }
   if(a==='cardPick'){ const c=(DB.settings.cards||[])[+el.dataset.i]; if(!c) return; const d=collectDocs('card'); d.cardNo=c.no; d.cardHolder=c.name||''; SHEET=()=>sheetDocs('card'); render(); return; }
   if(a==='cardCopy'){ const n=String(el.dataset.no||'').replace(/\s/g,''); try{ navigator.clipboard.writeText(n); toast(t('cardCopied')); }catch(e){ toast(n); } return; }
   if(a==='saveRate'){ if(!can('settings')) return; saveSettings({usdRate:+(document.getElementById('rate').value||12650)},t('saved')); return; }
