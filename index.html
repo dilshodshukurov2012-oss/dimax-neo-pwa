@@ -1042,10 +1042,8 @@ let L = 'ru';
 const t = k => (T[L][k] || T.ru[k] || String(k==null?'':k).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])));
 
 /* ============ storage ============ */
-const KEY = 'sklad_demo_v7';
 let DB=null, ME=null, CART=[], VIEW='home', TOAST=null, SHEET=null, PENDING_RESTORE=null;
 let SAVEFAIL=false, LOAD_CORRUPT_RAW=null;
-let PIN_ERR=false, PENDING_PIN=null;
 // Регистрация нового сотрудника без сервера (2026-09): AUTHVIEW управляет экраном ДО входа
 // (сейчас только обязательная установка PIN Владельца), отдельно от VIEW, который относится
 // только к уже вошедшему пользователю (see render(): пока !ME, switch(VIEW) вообще не выполняется).
@@ -1699,7 +1697,6 @@ async function promoMaintain(){
 const tgFmt=(k,o)=>t(k).replace(/\{(\w+)\}/g,(m,x)=>o[x]!=null?o[x]:'');
 const tgCards=n=>n+' '+plRu(n,t('tgCardForms').split('|'));
 const tgCardsAcc=n=>n+' '+plRu(n,t('tgCardAccForms').split('|'));
-const tgPosts=n=>n+' '+plRu(n,t('tgPostForms').split('|'));
 const tgP2=x=>String(x).padStart(2,'0');
 const tgHM=d=>tgP2(d.getHours())+':'+tgP2(d.getMinutes());
 const tgDayOff=d=>{ const a=new Date(d), b=new Date(); a.setHours(0,0,0,0); b.setHours(0,0,0,0); return Math.round((a-b)/864e5); };
@@ -1845,13 +1842,6 @@ function tgBatchesBlock(){
 const promoBadge=o=>can('settings')&&o&&o.promo?` <span style="font-size:10.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:1px 6px;white-space:nowrap">★ ${esc(t('promoBadge'))}</span>`:'';
 const tgOn=(kind,id)=>!!TGSEL&&TGSEL.some(x=>x.kind===kind&&x.id===id);
 const tgBox=on=>`<span style="flex:none;width:22px;height:22px;border-radius:6px;border:2px solid ${on?'var(--accent)':'var(--line)'};background:${on?'var(--accent)':'transparent'};color:var(--accent-ink);display:grid;place-items:center;font-size:14px;font-weight:700">${on?'✓':''}</span>`;
-function tgCardBtn(kind,id){
-  if(!can('settings')) return '';
-  if(TGASK===kind+':'+id) return `<div class="pad" style="padding-bottom:0;font-weight:600;font-size:14px">${esc(t('tgAsk'))}</div>
-    <div class="btns" style="margin-top:8px"><button class="btn" data-act="tgYes" data-k="${esc(kind)}" data-id="${esc(id)}" ${TGBUSY?'disabled':''}>${esc(TGBUSY?t('tgSending'):t('tgYes'))}</button>
-    <button class="btn ghost" data-act="tgNo" ${TGBUSY?'disabled':''}>${esc(t('tgNo'))}</button></div>`;
-  return `<div class="btns" style="margin-top:8px"><button class="btn ghost sm" data-act="tgAsk" data-k="${esc(kind)}" data-id="${esc(id)}" ${TGBUSY?'disabled':''}>${ic('send')} ${esc(TGBUSY?t('tgSending'):t('tgPublish'))}</button></div>`;
-}
 function tgTools(){
   if(!can('settings')) return '';
   if(!TGB||(!TGB_LOADING&&Date.now()-TGB.at>60000)) setTimeout(tgBatchesLoad,0); // без setInterval
@@ -1937,7 +1927,6 @@ const sup=id=>DB.suppliers.find(x=>x.id===id);
 const usr=id=>DB.users.find(u=>u.id===id);
 const catRec=id=>DB.categories.find(c=>c.id===id);
 const catName=id=>{const c=catRec(id);return c?(c[L]||c.ru):'—';};
-const catPath=id=>{const c=catRec(id); if(!c) return '—'; const p=c.p?catRec(c.p):null; return (p?(p[L]||p.ru)+' · ':'')+(c[L]||c.ru);};
 const mgName=id=>{const g=DB.mgroups.find(g=>g.id===id);return g?(g[L]||g.ru):'—';};
 const pname=p=>L==='uz'&&p.nameUz?p.nameUz:p.nameRu;
 const priceOf=p=>p.cur==='USD'?Math.round(p.price*DB.settings.usdRate):p.price;
@@ -2003,15 +1992,6 @@ function consumeLotsFIFO(pid, whId, qty){
 // конкретных партий, а не только цифру в DB.stock — иначе средняя себестоимость на складе-приёмнике
 // исказится (потеряется история, из какого прихода реально приехал товар). Списываем с fromWh по
 // FIFO (как при продаже/списании) и тут же заводим на toWh новые партии с ТЕМИ ЖЕ unitCost.
-function transferLotsFIFO(pid, fromWh, toWh, qty){
-  const cons=consumeLotsFIFO(pid, fromWh, qty);
-  cons.lots.forEach(l=>{
-    DB.stockLots=DB.stockLots||[];
-    DB.stockLots.push({id:uid('lot'), pid, whId:toWh, qty:l.qty, qtyLeft:l.qty, unitCost:l.unitCost,
-      purchaseId:null, at:Date.now(), source:'transfer'});
-  });
-  return cons;
-}
 // Цена продажи при приходе (2026-09, по прямому решению Владельца): раньше пересчитывалась
 // молча по формуле "перенести % наценки на новую себестоимость" — теперь это только ПОДСКАЗКА
 // в форме прихода, а фактическую цену продажи владелец вводит/подтверждает сам по каждой позиции
@@ -2183,7 +2163,6 @@ const cardTransferTotals=()=>{
 const LONGWAIT_DAYS=30;
 const waitDays=p=>Math.floor((Date.now()-p.at)/dayMs);
 const isLongWait=p=>p.status==='waiting'&&waitDays(p)>LONGWAIT_DAYS;
-const hasLongWait=()=>myPendings().some(isLongWait);
 // Smart Market, перевод и карта требуют тех же бумаг, что и раньше, и — каждый своим ключом
 // (см. CONFIRM_KEY выше) — отдельное подтверждение владельца, прежде чем продажу можно провести
 // (см. гейт "bad" в обработчике commit). methodIncomplete/myIncompleteMethod остаются полезными
@@ -2207,11 +2186,6 @@ const isLongWaitDebtCard=p=>p.status==='pending'&&waitDays(p)>LONGWAIT_DAYS;
 const longWaitDebtCard=()=>(DB.payments||[]).filter(p=>p.type==='client'&&p.method==='card'&&(can('allBranches')||p.userId===ME.id)).filter(isLongWaitDebtCard);
 // Совместимость: старые smart-специфичные имена (используются в существующих тестах и коде) — тонкие
 // обёртки поверх обобщённых функций выше.
-const smartIncomplete=s=>methodIncomplete('smart',s);
-const myIncompleteSmart=()=>myIncompleteMethod('smart');
-const SMART_TOUCH_KEYS=TOUCH_KEYS.smart;
-const smartFieldsTouched=s=>methodFieldsTouched('smart',s);
-const mySmartSales=()=>myMethodSales('smart');
 let TOAST_QUEUE=[];
 function toast(m){
   // Если тост уже показан — новый не затирает его молча, а встаёт в очередь и покажется
@@ -3021,13 +2995,6 @@ function screenPriceSummary(){
   </table></div>
   <div style="height:20px"></div>`;
 }
-function partRow(p){
-  const q1=visStock(p.id), low=q1<=p.minStock, ds=descOf(p);
-  return `<button class="row" data-act="prod" data-id="${p.id}">
-    ${itemTile(p)}
-    <div class="grow"><div class="t">${esc(pname(p))}</div><div class="s mono">${esc(p.article)} · ${esc(p.brand)}</div>${ds?`<div class="s" style="color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ds)}</div>`:''}</div>
-    <div class="r"><div class="t">${fmt(priceOf(p))}</div><div class="s"><span class="pill ${low?'warn':'ok'}">${q1} ${t('pcs')}</span></div></div></button>`;
-}
 // v26.65: плитка техники в строках единиц/моделей — фото модели (если есть), иначе значок трактора
 const machTile=(m,zoom)=>m?itemTile(m,'mach',zoom):`<div class="tile thumb mach">${ic('tractor')}</div>`;
 // v26.71: одинаковая техника (одна модель) показывается одной строкой — учёт по-прежнему поштучный
@@ -3797,7 +3764,6 @@ function methodSaleRow(s,tone,m){
       <div class="s">${dstr(s.at)} · ${t('pm_'+m)}${can('allBranches')?' · '+esc(usr(s.userId)?.name||''):''}</div></div>
     <div class="r"><div class="t" style="color:${col}">${short(s.pay[m])}</div></div></button>`;
 }
-const smartSaleRow=(s,tone)=>methodSaleRow(s,tone,'smart'); // совместимость со старым именем
 const DTYPES_SENT=['kp','invoice','act','gt'];
 // Возврат долга переводом на карту — фото чека обязательно ДО того, как платёж записан (см. payDebt),
 // но, в отличие от обычной продажи картой/переводом/Smart Market, сам ДОЛГ клиента здесь НЕ уменьшается
@@ -6029,7 +5995,6 @@ function importXlsxFile(file, onRows){
 }
 
 /* ---- Импорт/экспорт товаров ("Сводка по ценам") ---- */
-const PRICE_IMPORT_COLS=['Артикул','Название RU','Название UZ','Категория','Себестоимость','Цена продажи','Мин. остаток','Бренд'];
 function priceImportTemplateRows(){
   return [{'Артикул':'ABC-0001','Название RU':'Пример детали','Название UZ':'Namuna detali',
     'Категория':(DB.categories[0]?DB.categories[0].ru:'Разное'),
