@@ -7249,7 +7249,8 @@ document.addEventListener('click',e=>{
   if(a==='docBack'||a==='docSave'){
     const m=el.dataset.m; if(m){ collectDocs(m); syncBuyerToClient(m); }
     if(EDITSALE){ const s=DB.sales.find(x=>x.id===EDITSALE);
-      dbw(SB.from('sales').update({docs:JSON.parse(JSON.stringify(PAYDOCS)),docs_upd:{at:Date.now(),userId:ME.id}}).eq('id',s.id),['sales'])
+      // v26.108: сервер сам делит бланки на общие (sales.docs) и личные (sale_docs) — как при проведении продажи.
+      rpc('rpc_save_sale_docs',{p_sale:s.id,p_docs:JSON.parse(JSON.stringify(PAYDOCS))},['sales','sale_docs'])
         .then(({error})=>{ if(error) return; const s2=DB.sales.find(x=>x.id===s.id)||s; SHEET=()=>sheetSaleDocs(s2); render(); });
       return; } else SHEET=sheetCart;
     render(); return; }
